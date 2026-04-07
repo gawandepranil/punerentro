@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PuneRentro – Find Rooms & Roommates in Pune</title>
+  <meta name="description" content="PuneRentro – Find rooms, PGs, flats and roommates in Pune. No brokerage. By Pragati."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <div class="nav-container">
+    <a href="index.html" class="logo">
+      <span class="logo-mark">P</span>
+      <span>PuneRentro</span>
+    </a>
+    <div class="nav-links">
+      <a href="listings.html">Browse</a>
+      <a href="listings.html?type=pg">PGs</a>
+      <a href="listings.html?type=room">Rooms</a>
+      <a href="listings.html?type=flat">Flats</a>
+      <a href="about.html">About</a>
+    </div>
+    <div class="nav-actions" id="navActions">
+      <a href="login.html" class="btn-ghost">Login</a>
+      <a href="register.html" class="btn-primary">List Free</a>
+    </div>
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg">
+    <div class="hero-blob blob1"></div>
+    <div class="hero-blob blob2"></div>
+    <div class="hero-grid"></div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-badge">🏠 Pune's #1 No-Brokerage Platform</div>
+    <h1 class="hero-title">
+      Find Your Perfect<br/>
+      <span class="hero-highlight">Room in Pune</span>
+    </h1>
+    <p class="hero-sub">Rooms · PGs · Flats · Roommates — all in one place.<br/>No brokers. No hidden fees. Just genuine listings.</p>
+    <div class="search-bar">
+      <div class="search-field">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="text" id="heroSearch" placeholder="Search by area, locality..." />
+      </div>
+      <select id="heroType">
+        <option value="">All Types</option>
+        <option value="room">Room</option>
+        <option value="pg">PG</option>
+        <option value="flat">Flat</option>
+        <option value="roommate">Roommate</option>
+      </select>
+      <button class="search-btn" onclick="doSearch()">Search</button>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><strong id="statListings">120+</strong><span>Listings</span></div>
+      <div class="stat-divider"></div>
+      <div class="stat"><strong>30+</strong><span>Areas</span></div>
+      <div class="stat-divider"></div>
+      <div class="stat"><strong>₹3K+</strong><span>Starting rent</span></div>
+    </div>
+  </div>
+  <div class="hero-image-wrap">
+    <div class="hero-card-float card-float-1">
+      <div class="float-icon">✓</div>
+      <div>
+        <strong>No Brokerage</strong>
+        <span>List for Free</span>
+      </div>
+    </div>
+    <div class="hero-card-float card-float-2">
+      <div class="float-icon">🔒</div>
+      <div>
+        <strong>Verified Listings</strong>
+        <span>Safe & Secure</span>
+      </div>
+    </div>
+    <div class="hero-illustration">
+      <div class="building-wrap">
+        <div class="building b1"></div>
+        <div class="building b2"></div>
+        <div class="building b3"></div>
+        <div class="building b4"></div>
+        <div class="ground"></div>
+        <div class="cloud c1"></div>
+        <div class="cloud c2"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CATEGORIES -->
+<section class="categories">
+  <div class="container">
+    <div class="section-header">
+      <h2>What are you looking for?</h2>
+      <p>Browse by type of accommodation</p>
+    </div>
+    <div class="cat-grid">
+      <a href="listings.html?type=room" class="cat-card">
+        <div class="cat-icon">🛏️</div>
+        <h3>Rooms</h3>
+        <p>Single or shared rooms for rent</p>
+        <span class="cat-arrow">→</span>
+      </a>
+      <a href="listings.html?type=pg" class="cat-card cat-featured">
+        <div class="cat-icon">🏢</div>
+        <h3>PG Accommodation</h3>
+        <p>Paying guest with meals & amenities</p>
+        <span class="cat-arrow">→</span>
+      </a>
+      <a href="listings.html?type=flat" class="cat-card">
+        <div class="cat-icon">🏠</div>
+        <h3>Flats</h3>
+        <p>1BHK, 2BHK and studio flats</p>
+        <span class="cat-arrow">→</span>
+      </a>
+      <a href="listings.html?type=roommate" class="cat-card">
+        <div class="cat-icon">🤝</div>
+        <h3>Roommates</h3>
+        <p>Find someone to share your space</p>
+        <span class="cat-arrow">→</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- RECENT LISTINGS -->
+<section class="recent-listings">
+  <div class="container">
+    <div class="section-header">
+      <h2>Recent Listings</h2>
+      <a href="listings.html" class="view-all">View all →</a>
+    </div>
+    <div class="listings-grid" id="homeListings">
+      <!-- JS Populated -->
+      <div class="listing-skeleton"></div>
+      <div class="listing-skeleton"></div>
+      <div class="listing-skeleton"></div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY US -->
+<section class="why-us">
+  <div class="container">
+    <div class="why-inner">
+      <div class="why-text">
+        <div class="section-badge">Why PuneRentro</div>
+        <h2>Finding a room should be simple, not stressful</h2>
+        <p>We built PuneRentro to cut out middlemen and put you directly in touch with landlords and flatmates. Everything is transparent, community-driven, and free.</p>
+        <a href="register.html" class="btn-primary">Get Started Free</a>
+      </div>
+      <div class="why-features">
+        <div class="feature-card">
+          <div class="feature-icon">🚫</div>
+          <div>
+            <h4>Zero Brokerage</h4>
+            <p>List your property for free. No commission, no hidden charges ever.</p>
+          </div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🏙️</div>
+          <div>
+            <h4>Pune-First</h4>
+            <p>Hyper-local focus on Pune with 30+ areas covered across the city.</p>
+          </div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">💬</div>
+          <div>
+            <h4>Direct Contact</h4>
+            <p>Connect directly with owners and tenants. No intermediaries.</p>
+          </div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🛡️</div>
+          <div>
+            <h4>Safe Community</h4>
+            <p>Verified profiles and a respectful, trust-first platform.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- POPULAR AREAS -->
+<section class="areas-section">
+  <div class="container">
+    <div class="section-header">
+      <h2>Popular Areas in Pune</h2>
+      <p>Browse listings by neighbourhood</p>
+    </div>
+    <div class="areas-grid">
+      <a href="listings.html?area=Baner" class="area-chip">Baner</a>
+      <a href="listings.html?area=Hinjewadi" class="area-chip">Hinjewadi</a>
+      <a href="listings.html?area=Kothrud" class="area-chip">Kothrud</a>
+      <a href="listings.html?area=Shivajinagar" class="area-chip">Shivajinagar</a>
+      <a href="listings.html?area=Aundh" class="area-chip">Aundh</a>
+      <a href="listings.html?area=Wakad" class="area-chip">Wakad</a>
+      <a href="listings.html?area=Koregaon Park" class="area-chip">Koregaon Park</a>
+      <a href="listings.html?area=Viman Nagar" class="area-chip">Viman Nagar</a>
+      <a href="listings.html?area=Kalyani Nagar" class="area-chip">Kalyani Nagar</a>
+      <a href="listings.html?area=Hadapsar" class="area-chip">Hadapsar</a>
+      <a href="listings.html?area=Magarpatta" class="area-chip">Magarpatta</a>
+      <a href="listings.html?area=Pashan" class="area-chip">Pashan</a>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="container">
+    <div class="cta-inner">
+      <div class="cta-text">
+        <h2>Have a room or flat to rent?</h2>
+        <p>Post your listing for free in under 2 minutes. No brokerage. No fees. Ever.</p>
+      </div>
+      <a href="post-listing.html" class="btn-primary btn-large">Post Your Listing →</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" class="logo">
+          <span class="logo-mark">P</span>
+          <span>PuneRentro</span>
+        </a>
+        <p>Pune's no-brokerage platform for finding rooms, PGs, flats and roommates. Built with ❤️ by Pragati.</p>
+      </div>
+      <div class="footer-links">
+        <h5>Browse</h5>
+        <a href="listings.html">All Listings</a>
+        <a href="listings.html?type=pg">PGs</a>
+        <a href="listings.html?type=room">Rooms</a>
+        <a href="listings.html?type=flat">Flats</a>
+      </div>
+      <div class="footer-links">
+        <h5>Platform</h5>
+        <a href="post-listing.html">Post Listing</a>
+        <a href="register.html">Register</a>
+        <a href="login.html">Login</a>
+        <a href="about.html">About</a>
+      </div>
+      <div class="footer-links">
+        <h5>Legal</h5>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms of Use</a>
+        <a href="contact.html">Contact</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2024 PuneRentro. All rights reserved. Made by <strong>Pragati</strong>.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+<script src="js/home.js"></script>
+</body>
+</html>

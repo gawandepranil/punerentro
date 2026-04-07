@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Listing – PuneRentro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+<nav class="navbar" id="navbar">
+  <div class="nav-container">
+    <a href="index.html" class="logo"><span class="logo-mark">P</span><span>PuneRentro</span></a>
+    <div class="nav-links">
+      <a href="listings.html">Browse</a>
+      <a href="about.html">About</a>
+    </div>
+    <div class="nav-actions" id="navActions">
+      <a href="login.html" class="btn-ghost">Login</a>
+      <a href="register.html" class="btn-primary">List Free</a>
+    </div>
+    <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<div class="listing-detail">
+  <div class="container">
+    <div id="detailContent" style="padding:40px 0 60px">
+      <div style="text-align:center;padding:60px 0;color:var(--text-muted)">Loading listing...</div>
+    </div>
+  </div>
+</div>
+
+<footer class="footer"><div class="container"><div class="footer-bottom"><p>© 2024 PuneRentro. Made by <strong>Pragati</strong>.</p></div></div></footer>
+
+<!-- Enquiry Modal -->
+<div id="enquiryModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:5000;display:none;align-items:center;justify-content:center;">
+  <div style="background:#fff;border-radius:16px;padding:32px;max-width:440px;width:90%;position:relative;">
+    <button onclick="closeEnquiry()" style="position:absolute;top:16px;right:16px;font-size:20px;color:var(--text-muted);">✕</button>
+    <h3 style="font-family:var(--font);margin-bottom:16px;">Send Enquiry</h3>
+    <div class="form-group">
+      <label>Your Message</label>
+      <textarea id="enquiryMsg" rows="4" placeholder="Hi, I'm interested in this property. Is it still available?"></textarea>
+    </div>
+    <button class="btn-submit" onclick="sendEnquiry()">Send Message</button>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+<script>
+  const id = new URLSearchParams(window.location.search).get('id');
+  if (!id) window.location.href = 'listings.html';
+
+  let currentListing = null;
+
+  async function loadListing() {
+    try {
+      const l = await api.getListing(id);
+      currentListing = l;
+      document.title = `${l.title} – PuneRentro`;
+      renderDetail(l);
+    } catch {
+      document.getElementById('detailContent').innerHTML = `<div class="empty-state"><div class="empty-icon">😔</div><h3>Listing not found</h3><p>This listing may have been removed.</p><a href="listings.html" class="btn-primary">Browse All</a></div>`;
+    }
+  }
+
+  function renderDetail(l) {
+    const img = l.images?.[0]
+      ? `<img src="${l.images[0]}" alt="${l.title}"/>`
+      : `<div class="gallery-placeholder">${l.listing_type === 'pg' ? '🏢' : l.listing_type === 'flat' ? '🏠' : '🛏️'}</div>`;
+    const amenities = l.amenities ? l.amenities.split(',').map(a => `<span class="amenity-tag">${amenityIcon(a.trim())} ${a.trim()}</span>`).join('') : '';
+    const initials = l.owner_name?.split(' ').map(n=>n[0]).join('').toUpperCase() || '?';
+    const avatar = l.owner_avatar ? `<img src="${l.owner_avatar}" alt="${l.owner_name}"/>` : `<span style="font-size:22px;font-weight:800;color:var(--primary)">${initials}</span>`;
+
+    document.getElementById('detailContent').innerHTML = `
+      <div class="detail-breadcrumb">
+        <a href="listings.html">Listings</a> › <span>${escHtml(l.area || 'Pune')}</span> › <span>${escHtml(l.title)}</span>
+      </div>
+      <div style="margin-top:24px;" class="detail-layout">
+        <div>
+          <div class="detail-gallery">${img}</div>
+          ${l.images?.length > 1 ? `<div style="display:flex;gap:8px;margin-top:8px;overflow-x:auto;">${l.images.slice(1).map(i=>`<img src="${i}" style="width:80px;height:60px;object-fit:cover;border-radius:8px;border:1px solid var(--border)" />`).join('')}</div>` : ''}
+          <div class="detail-info" style="margin-top:28px;">
+            <div class="detail-price-row">
+              <div class="detail-price">₹${Number(l.price).toLocaleString('en-IN')}<span style="font-size:16px;font-weight:400;color:var(--text-muted)">/mo</span></div>
+              <span class="listing-badge ${l.listing_type === 'pg' ? 'pg' : l.listing_type === 'flat' ? 'flat' : l.listing_type === 'roommate' ? 'roommate' : ''}" style="position:static">${l.listing_type.toUpperCase()}</span>
+              ${l.bhk_type ? `<span class="tag">${l.bhk_type}</span>` : ''}
+              <span class="tag">For ${l.preferred_gender === 'any' ? 'Anyone' : l.preferred_gender}</span>
+            </div>
+            <h1 class="detail-title">${escHtml(l.title)}</h1>
+            <div class="detail-address">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              ${escHtml(l.address)}
+            </div>
+            ${amenities ? `<div><h3 style="font-size:16px;margin-bottom:10px;">Amenities</h3><div class="detail-amenities">${amenities}</div></div>` : ''}
+            ${l.description ? `<div class="detail-desc"><h3>About this place</h3><p>${escHtml(l.description)}</p></div>` : ''}
+          </div>
+        </div>
+        <div>
+          <div class="contact-card">
+            <div class="contact-owner">
+              <div class="contact-avatar">${avatar}</div>
+              <div>
+                <div class="contact-name">${escHtml(l.owner_name)}</div>
+                <div class="contact-role">Property ${l.listing_type === 'roommate' ? 'Seeker' : 'Owner'}</div>
+              </div>
+            </div>
+            <div class="contact-divider"></div>
+            <p style="font-size:14px;color:var(--text-secondary);">Interested in this property? Get in touch with the owner directly.</p>
+            <div class="contact-actions">
+              ${l.owner_phone ? `<a href="tel:${l.owner_phone}" class="btn-call">📞 Call ${l.owner_phone}</a>` : ''}
+              ${l.owner_email ? `<a href="mailto:${l.owner_email}" class="btn-enquire" style="background:var(--primary-dark)">✉️ Email Owner</a>` : ''}
+              <button class="btn-enquire" onclick="openEnquiry()">💬 Send Enquiry</button>
+            </div>
+            <div style="font-size:12px;color:var(--text-muted);text-align:center;">🔒 Your contact is kept private</div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function amenityIcon(a) {
+    const icons = { wifi:'📶',ac:'❄️',parking:'🅿️',meals:'🍽️',laundry:'🧺',gym:'💪',security:'🔒',water:'💧',electricity:'⚡' };
+    return icons[a.toLowerCase()] || '✓';
+  }
+  function escHtml(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  function openEnquiry() {
+    if (!api.isLoggedIn()) { alert('Please login to send an enquiry.'); window.location.href = 'login.html'; return; }
+    const m = document.getElementById('enquiryModal');
+    m.style.display = 'flex';
+  }
+  function closeEnquiry() { document.getElementById('enquiryModal').style.display = 'none'; }
+  async function sendEnquiry() {
+    const msg = document.getElementById('enquiryMsg').value.trim();
+    if (!msg) { showToast('Please enter a message', 'error'); return; }
+    try {
+      await api.sendEnquiry(id, msg);
+      closeEnquiry();
+      showToast('Enquiry sent! The owner will contact you. ✅');
+    } catch (e) { showToast(e.message, 'error'); }
+  }
+
+  loadListing();
+</script>
+</body>
+</html>

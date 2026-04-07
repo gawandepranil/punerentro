@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard – PuneRentro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+<nav class="navbar" id="navbar">
+  <div class="nav-container">
+    <a href="index.html" class="logo"><span class="logo-mark">P</span><span>PuneRentro</span></a>
+    <div class="nav-links"><a href="listings.html">Browse</a></div>
+    <div class="nav-actions" id="navActions">
+      <a href="post-listing.html" class="btn-ghost">+ Post Listing</a>
+      <a href="#" onclick="api.logout()" class="btn-primary">Logout</a>
+    </div>
+    <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<div class="dashboard-page">
+  <div class="dashboard-header">
+    <div class="container">
+      <h1 id="dashGreeting">👋 Welcome back!</h1>
+      <p style="color:var(--text-secondary);margin-top:4px;">Manage your listings and enquiries</p>
+    </div>
+  </div>
+  <div class="container">
+    <div class="dashboard-layout">
+      <aside class="dashboard-sidebar">
+        <nav class="sidebar-nav">
+          <a href="#" class="active" onclick="showTab('listings', this)">🏠 My Listings</a>
+          <a href="#" onclick="showTab('enquiries', this)">💬 Enquiries</a>
+          <a href="post-listing.html">➕ Post New</a>
+          <a href="#" onclick="api.logout()">🚪 Logout</a>
+        </nav>
+      </aside>
+      <div class="dashboard-main">
+        <!-- Listings Tab -->
+        <div id="tab-listings">
+          <div class="dashboard-stat-cards" id="statCards">
+            <div class="stat-card"><div class="stat-num" id="totalListings">–</div><div class="stat-label">Total Listings</div></div>
+            <div class="stat-card"><div class="stat-num" id="activeListings">–</div><div class="stat-label">Active Listings</div></div>
+            <div class="stat-card"><div class="stat-num" id="enquiryCount">–</div><div class="stat-label">Enquiries</div></div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+            <h2 style="font-size:1.3rem;">My Listings</h2>
+            <a href="post-listing.html" class="btn-primary" style="padding:10px 18px;font-size:14px;">+ Post New</a>
+          </div>
+          <div id="myListingsGrid" class="listings-grid">
+            <div class="listing-skeleton"></div>
+            <div class="listing-skeleton"></div>
+          </div>
+        </div>
+        <!-- Enquiries Tab -->
+        <div id="tab-enquiries" style="display:none;">
+          <h2 style="font-size:1.3rem;margin-bottom:16px;">Enquiries on My Listings</h2>
+          <div id="enquiriesList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="footer"><div class="container"><div class="footer-bottom"><p>© 2024 PuneRentro. Made by <strong>Pragati</strong>.</p></div></div></footer>
+
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+<script>
+  if (!api.isLoggedIn()) { window.location.href = 'login.html'; }
+
+  const user = api.getUser();
+  if (user) document.getElementById('dashGreeting').textContent = `👋 Welcome, ${user.name?.split(' ')[0]}!`;
+
+  function showTab(tab, el) {
+    document.querySelectorAll('.sidebar-nav a').forEach(a => a.classList.remove('active'));
+    el?.classList.add('active');
+    document.getElementById('tab-listings').style.display = tab === 'listings' ? '' : 'none';
+    document.getElementById('tab-enquiries').style.display = tab === 'enquiries' ? '' : 'none';
+    if (tab === 'enquiries') loadEnquiries();
+  }
+
+  async function loadMyListings() {
+    const grid = document.getElementById('myListingsGrid');
+    try {
+      const listings = await api.myListings();
+      document.getElementById('totalListings').textContent = listings.length;
+      document.getElementById('activeListings').textContent = listings.filter(l=>l.is_active).length;
+      if (!listings.length) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">🏠</div><h3>No listings yet</h3><p>Post your first listing for free!</p><a href="post-listing.html" class="btn-primary">Post Listing</a></div>`;
+        return;
+      }
+      grid.innerHTML = listings.map(l => `
+        <div class="listing-card">
+          <div class="listing-img">
+            ${l.images?.[0] ? `<img src="${l.images[0]}" alt="${l.title}"/>` : `<div class="listing-img-placeholder">🏠</div>`}
+            <span class="listing-badge">${l.listing_type}</span>
+          </div>
+          <div class="listing-body">
+            <div class="listing-price">₹${Number(l.price).toLocaleString('en-IN')}<span>/mo</span></div>
+            <div class="listing-title">${escHtml(l.title)}</div>
+            <div class="listing-address">${escHtml(l.area || '')}</div>
+            <div style="display:flex;gap:8px;margin-top:auto;padding-top:10px;border-top:1px solid var(--border);">
+              <a href="listing.html?id=${l.id}" class="btn-outline" style="flex:1;justify-content:center;font-size:13px;">View</a>
+              <button onclick="deleteListing(${l.id})" style="padding:8px 14px;border-radius:8px;border:1px solid var(--border);font-size:13px;color:var(--error);font-weight:600;cursor:pointer;">Delete</button>
+            </div>
+          </div>
+        </div>`).join('');
+    } catch (e) {
+      grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><p>Connect your backend to see listings.</p><a href="post-listing.html" class="btn-primary">Post Listing</a></div>`;
+    }
+  }
+
+  async function deleteListing(id) {
+    if (!confirm('Are you sure you want to delete this listing?')) return;
+    try { await api.deleteListing(id); showToast('Listing deleted.'); loadMyListings(); }
+    catch (e) { showToast(e.message, 'error'); }
+  }
+
+  async function loadEnquiries() {
+    const list = document.getElementById('enquiriesList');
+    list.innerHTML = '<p style="color:var(--text-muted)">Loading...</p>';
+    try {
+      const enquiries = await api.getEnquiries();
+      document.getElementById('enquiryCount').textContent = enquiries.length;
+      if (!enquiries.length) { list.innerHTML = `<div class="empty-state"><div class="empty-icon">💬</div><h3>No enquiries yet</h3><p>Enquiries on your listings will appear here.</p></div>`; return; }
+      list.innerHTML = enquiries.map(e => `
+        <div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+            <strong>${escHtml(e.from_name)}</strong>
+            <span style="font-size:12px;color:var(--text-muted)">${new Date(e.created_at).toLocaleDateString('en-IN')}</span>
+          </div>
+          <div style="font-size:13px;color:var(--text-muted);margin-bottom:10px;">Re: ${escHtml(e.listing_title)}</div>
+          <p style="font-size:15px;">${escHtml(e.message)}</p>
+          <div style="display:flex;gap:10px;margin-top:12px;">
+            ${e.from_phone ? `<a href="tel:${e.from_phone}" style="font-size:13px;color:var(--success);font-weight:600;">📞 ${e.from_phone}</a>` : ''}
+            ${e.from_email ? `<a href="mailto:${e.from_email}" style="font-size:13px;color:var(--primary);font-weight:600;">✉️ ${e.from_email}</a>` : ''}
+          </div>
+        </div>`).join('');
+    } catch { list.innerHTML = '<div class="empty-state"><div class="empty-icon">💬</div><h3>No enquiries yet</h3></div>'; }
+  }
+
+  function escHtml(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  loadMyListings();
+</script>
+</body>
+</html>

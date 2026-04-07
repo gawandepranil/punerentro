@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Browse Listings – PuneRentro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+<nav class="navbar" id="navbar">
+  <div class="nav-container">
+    <a href="index.html" class="logo"><span class="logo-mark">P</span><span>PuneRentro</span></a>
+    <div class="nav-links">
+      <a href="listings.html">Browse</a>
+      <a href="listings.html?type=pg">PGs</a>
+      <a href="listings.html?type=room">Rooms</a>
+      <a href="listings.html?type=flat">Flats</a>
+      <a href="about.html">About</a>
+    </div>
+    <div class="nav-actions" id="navActions">
+      <a href="login.html" class="btn-ghost">Login</a>
+      <a href="register.html" class="btn-primary">List Free</a>
+    </div>
+    <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<div class="listings-page">
+  <div class="listings-header">
+    <div class="container">
+      <h1>Browse Listings</h1>
+      <p>Find rooms, PGs, flats and roommates in Pune</p>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="listings-layout">
+      <!-- FILTERS -->
+      <aside class="filters-panel">
+        <div class="filter-card">
+          <h3>🔍 Filters</h3>
+          <div class="filter-group">
+            <label>Type</label>
+            <select id="fType">
+              <option value="">All Types</option>
+              <option value="room">Room</option>
+              <option value="pg">PG</option>
+              <option value="flat">Flat</option>
+              <option value="roommate">Roommate</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label>Area</label>
+            <select id="fArea">
+              <option value="">All Areas</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label>Price Range (₹/mo)</label>
+            <div class="price-row">
+              <input type="number" id="fMinPrice" placeholder="Min" min="0"/>
+              <input type="number" id="fMaxPrice" placeholder="Max" min="0"/>
+            </div>
+          </div>
+          <div class="filter-group">
+            <label>Preferred For</label>
+            <div class="radio-group">
+              <label class="radio-option"><input type="radio" name="gender" value=""/> Any</label>
+              <label class="radio-option"><input type="radio" name="gender" value="male"/> Male</label>
+              <label class="radio-option"><input type="radio" name="gender" value="female"/> Female</label>
+            </div>
+          </div>
+          <button class="btn-filter" onclick="applyFilters()">Apply Filters</button>
+          <button class="btn-reset" onclick="resetFilters()">Reset</button>
+        </div>
+      </aside>
+
+      <!-- RESULTS -->
+      <div class="results-area">
+        <div class="results-toolbar">
+          <div class="results-count" id="resultsCount">Loading...</div>
+          <select class="sort-select" id="sortSelect" onchange="applyFilters()">
+            <option value="newest">Newest First</option>
+            <option value="price_asc">Price: Low to High</option>
+            <option value="price_desc">Price: High to Low</option>
+          </select>
+        </div>
+        <div class="listings-grid" id="listingsGrid">
+          <div class="listing-skeleton"></div>
+          <div class="listing-skeleton"></div>
+          <div class="listing-skeleton"></div>
+          <div class="listing-skeleton"></div>
+        </div>
+        <div id="pagination" style="display:flex;justify-content:center;gap:8px;margin-top:32px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-bottom">
+      <p>© 2024 PuneRentro. All rights reserved. Made by <strong>Pragati</strong>.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+<script src="js/listings.js"></script>
+</body>
+</html>

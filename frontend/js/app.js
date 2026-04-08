@@ -7,7 +7,7 @@ window.addEventListener('scroll', () => {
 });
 
 // ── Hamburger menu
-document.getElementById('hamburger')?.addEventListener('click', () => {
+function toggleMobileMenu() {
   let mobileNav = document.getElementById('mobileNav');
   if (!mobileNav) {
     mobileNav = document.createElement('nav');
@@ -21,12 +21,14 @@ document.getElementById('hamburger')?.addEventListener('click', () => {
       <a href="listings.html?type=flat">Flats</a>
       <a href="about.html">About</a>
       <hr style="margin:8px 0;border:none;border-top:1px solid var(--border)"/>
-      ${api.isLoggedIn() ? `<a href="dashboard.html">My Dashboard</a><a href="#" onclick="api.logout()">Logout</a>` : `<a href="login.html">Login</a><a href="register.html">List for Free</a>`}
+      ${api.isLoggedIn() ? `<a href="dashboard.html">My Dashboard</a><a href="#" onclick="api.logout()">Logout</a>` : `<a href="login.html">Login</a><a href="register.html">List Free</a>`}
     `;
     document.body.appendChild(mobileNav);
   }
   mobileNav.classList.toggle('open');
-});
+}
+
+document.getElementById('hamburger')?.addEventListener('click', toggleMobileMenu);
 
 // ── Update nav for logged-in users
 function updateNav() {
@@ -63,12 +65,16 @@ function renderListingCard(l) {
   const avatar = l.owner_avatar
     ? `<img src="${l.owner_avatar}" alt="${l.owner_name}"/>`
     : `<span>${initials}</span>`;
+  const rating = l.owner_rating ? `<div class="owner-rating">⭐ ${Number(l.owner_rating).toFixed(1)}</div>` : '';
+  const verified = l.owner_verified ? '<span class="verified-badge">✓ Verified</span>' : '';
+  const saveBtn = api.isLoggedIn() ? `<button class="save-btn" onclick="toggleSave(${l.id}, event)" data-saved="${l.is_saved || false}">${l.is_saved ? '❤️' : '🤍'}</button>` : '';
 
   return `
     <div class="listing-card" onclick="window.location='listing.html?id=${l.id}'">
       <div class="listing-img">
         ${img}
         <span class="listing-badge ${badgeClass}">${l.listing_type}</span>
+        ${saveBtn}
       </div>
       <div class="listing-body">
         <div class="listing-price">₹${Number(l.price).toLocaleString('en-IN')}<span>/mo</span></div>
@@ -80,7 +86,10 @@ function renderListingCard(l) {
         ${amenities ? `<div class="listing-tags">${amenities}</div>` : ''}
         <div class="listing-owner">
           <div class="owner-avatar">${avatar}</div>
-          <span class="owner-name">${escHtml(l.owner_name || '')}</span>
+          <div class="owner-info">
+            <span class="owner-name">${escHtml(l.owner_name || '')} ${verified}</span>
+            ${rating}
+          </div>
         </div>
       </div>
     </div>`;
@@ -94,6 +103,31 @@ function amenityIcon(a) {
 function escHtml(s) {
   if (!s) return '';
   return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+async function toggleSave(listingId, event) {
+  event.stopPropagation();
+  if (!api.isLoggedIn()) {
+    showToast('Please login to save listings', 'error');
+    return;
+  }
+  const btn = event.target;
+  const isSaved = btn.dataset.saved === 'true';
+  try {
+    if (isSaved) {
+      await api.unsaveListing(listingId);
+      btn.textContent = '🤍';
+      btn.dataset.saved = 'false';
+      showToast('Listing removed from saved');
+    } else {
+      await api.saveListing(listingId);
+      btn.textContent = '❤️';
+      btn.dataset.saved = 'true';
+      showToast('Listing saved!');
+    }
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
 }
 
 // ── Hero search

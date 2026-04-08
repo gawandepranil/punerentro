@@ -43,6 +43,10 @@
         <div class="filter-card">
           <h3>🔍 Filters</h3>
           <div class="filter-group">
+            <label>Search</label>
+            <input type="text" id="fSearch" placeholder="Title, description, location..."/>
+          </div>
+          <div class="filter-group">
             <label>Type</label>
             <select id="fType">
               <option value="">All Types</option>
@@ -59,10 +63,30 @@
             </select>
           </div>
           <div class="filter-group">
+            <label>BHK Type</label>
+            <select id="fBHK">
+              <option value="">Any</option>
+              <option value="1BHK">1BHK</option>
+              <option value="2BHK">2BHK</option>
+              <option value="3BHK">3BHK</option>
+              <option value="Studio">Studio</option>
+            </select>
+          </div>
+          <div class="filter-group">
             <label>Price Range (₹/mo)</label>
             <div class="price-row">
               <input type="number" id="fMinPrice" placeholder="Min" min="0"/>
               <input type="number" id="fMaxPrice" placeholder="Max" min="0"/>
+            </div>
+          </div>
+          <div class="filter-group">
+            <label>Amenities</label>
+            <div class="checkbox-group">
+              <label><input type="checkbox" value="wifi"/> WiFi</label>
+              <label><input type="checkbox" value="ac"/> AC</label>
+              <label><input type="checkbox" value="parking"/> Parking</label>
+              <label><input type="checkbox" value="meals"/> Meals</label>
+              <label><input type="checkbox" value="laundry"/> Laundry</label>
             </div>
           </div>
           <div class="filter-group">
@@ -108,8 +132,9 @@
   </div>
 </footer>
 
-<script src="js/api.js"></script>
-<script src="js/app.js"></script>
-<script src="js/listings.js"></script>
+<script src="https://cdn.socket.io/4.0.0/socket.io.min.js"></script>
+<script src="js/api.js?v=4"></script>
+<script src="js/app.js?v=4"></script>
+<script src="js/listings.js?v=4"></script>
 </body>
 </html>

@@ -7,6 +7,38 @@
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    .book-btn {
+      display: block;
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: var(--font);
+      text-align: center;
+      text-decoration: none;
+      margin-top: 12px;
+      transition: .2s;
+    }
+    .book-btn:hover { opacity: .9; transform: translateY(-1px); box-shadow: 0 4px 20px rgba(99,102,241,.35); }
+    .verified-prop-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #d1fae5;
+      color: #065f46;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 20px;
+      margin-left: 8px;
+    }
+  </style>
 </head>
 <body>
 <nav class="navbar" id="navbar">
@@ -32,12 +64,12 @@
   </div>
 </div>
 
-<footer class="footer"><div class="container"><div class="footer-bottom"><p>© 2024 PuneRentro. Made by <strong>Pragati</strong>.</p></div></div></footer>
+<footer class="footer"><div class="container"><div class="footer-bottom"><p>© 2026 PuneRentro. Made by <strong>Pragati</strong>.</p></div></div></footer>
 
 <!-- Enquiry Modal -->
-<div id="enquiryModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:5000;display:none;align-items:center;justify-content:center;">
+<div id="enquiryModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:5000;align-items:center;justify-content:center;">
   <div style="background:#fff;border-radius:16px;padding:32px;max-width:440px;width:90%;position:relative;">
-    <button onclick="closeEnquiry()" style="position:absolute;top:16px;right:16px;font-size:20px;color:var(--text-muted);">✕</button>
+    <button onclick="closeEnquiry()" style="position:absolute;top:16px;right:16px;font-size:20px;color:var(--text-muted);background:none;border:none;cursor:pointer;">✕</button>
     <h3 style="font-family:var(--font);margin-bottom:16px;">Send Enquiry</h3>
     <div class="form-group">
       <label>Your Message</label>
@@ -47,8 +79,8 @@
   </div>
 </div>
 
-<script src="js/api.js"></script>
-<script src="js/app.js"></script>
+<script src="js/api.js?v=5"></script>
+<script src="js/app.js?v=5"></script>
 <script>
   const id = new URLSearchParams(window.location.search).get('id');
   if (!id) window.location.href = 'listings.html';
@@ -61,27 +93,43 @@
       currentListing = l;
       document.title = `${l.title} – PuneRentro`;
       renderDetail(l);
-    } catch {
-      document.getElementById('detailContent').innerHTML = `<div class="empty-state"><div class="empty-icon">😔</div><h3>Listing not found</h3><p>This listing may have been removed.</p><a href="listings.html" class="btn-primary">Browse All</a></div>`;
+    } catch (err) {
+      const msg = err?.message || String(err);
+      document.getElementById('detailContent').innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">😔</div>
+          <h3>Listing not found</h3>
+          <p style="font-size:13px;color:var(--text-muted);margin-top:4px;">${msg.includes('404') || msg.includes('not found') ? 'This listing may have been removed.' : 'There was a problem loading this listing.'}</p>
+          <a href="listings.html" class="btn-primary" style="margin-top:16px;">Browse All Listings</a>
+        </div>`;
     }
   }
 
   function renderDetail(l) {
-    const img = l.images?.[0]
-      ? `<img src="${l.images[0]}" alt="${l.title}"/>`
+    const firstImg = imgUrl(l.images?.[0]);
+    const img = firstImg
+      ? `<img src="${firstImg}" alt="${l.title}" onerror="this.parentElement.innerHTML='<div class=gallery-placeholder>${l.listing_type === 'pg' ? '🏢' : l.listing_type === 'flat' ? '🏠' : '🛏️'}</div>'"/>`
       : `<div class="gallery-placeholder">${l.listing_type === 'pg' ? '🏢' : l.listing_type === 'flat' ? '🏠' : '🛏️'}</div>`;
     const amenities = l.amenities ? l.amenities.split(',').map(a => `<span class="amenity-tag">${amenityIcon(a.trim())} ${a.trim()}</span>`).join('') : '';
     const initials = l.owner_name?.split(' ').map(n=>n[0]).join('').toUpperCase() || '?';
-    const avatar = l.owner_avatar ? `<img src="${l.owner_avatar}" alt="${l.owner_name}"/>` : `<span style="font-size:22px;font-weight:800;color:var(--primary)">${initials}</span>`;
+    const avatar = l.owner_avatar ? `<img src="${imgUrl(l.owner_avatar)}" alt="${l.owner_name}"/>` : `<span style="font-size:22px;font-weight:800;color:var(--primary)">${initials}</span>`;
+
+    const isLoggedIn  = api.isLoggedIn();
+    const currentUser = api.getUser();
+    const isOwner     = isLoggedIn && currentUser?.id === l.user_id;
+    const isAdmin     = api.isAdmin();
+    const canBook     = isLoggedIn && !isOwner && !isAdmin; // customers & non-owner agents
+    const isVerified  = l.is_property_verified;
 
     document.getElementById('detailContent').innerHTML = `
       <div class="detail-breadcrumb">
         <a href="listings.html">Listings</a> › <span>${escHtml(l.area || 'Pune')}</span> › <span>${escHtml(l.title)}</span>
+        ${isVerified ? '<span class="verified-prop-badge">✓ Admin Verified</span>' : ''}
       </div>
       <div style="margin-top:24px;" class="detail-layout">
         <div>
           <div class="detail-gallery">${img}</div>
-          ${l.images?.length > 1 ? `<div style="display:flex;gap:8px;margin-top:8px;overflow-x:auto;">${l.images.slice(1).map(i=>`<img src="${i}" style="width:80px;height:60px;object-fit:cover;border-radius:8px;border:1px solid var(--border)" />`).join('')}</div>` : ''}
+          ${l.images?.length > 1 ? `<div style="display:flex;gap:8px;margin-top:8px;overflow-x:auto;">${l.images.slice(1).map(i=>`<img src="${imgUrl(i)}" style="width:80px;height:60px;object-fit:cover;border-radius:8px;border:1px solid var(--border)" />`).join('')}</div>` : ''}
           <div class="detail-info" style="margin-top:28px;">
             <div class="detail-price-row">
               <div class="detail-price">₹${Number(l.price).toLocaleString('en-IN')}<span style="font-size:16px;font-weight:400;color:var(--text-muted)">/mo</span></div>
@@ -96,6 +144,7 @@
             </div>
             ${amenities ? `<div><h3 style="font-size:16px;margin-bottom:10px;">Amenities</h3><div class="detail-amenities">${amenities}</div></div>` : ''}
             ${l.description ? `<div class="detail-desc"><h3>About this place</h3><p>${escHtml(l.description)}</p></div>` : ''}
+            ${isOwner ? `<div style="margin-top:20px;padding:16px;background:#f0fdf4;border-radius:12px;border:1px solid #6ee7b7;font-size:14px;color:#065f46;">✅ <strong>This is your listing.</strong> <a href="edit-listing.html?id=${l.id}" style="color:var(--primary);font-weight:600;">Edit it here ›</a></div>` : ''}
           </div>
         </div>
         <div>
@@ -112,9 +161,11 @@
             <div class="contact-actions">
               ${l.owner_phone ? `<a href="tel:${l.owner_phone}" class="btn-call">📞 Call ${l.owner_phone}</a>` : ''}
               ${l.owner_email ? `<a href="mailto:${l.owner_email}" class="btn-enquire" style="background:var(--primary-dark)">✉️ Email Owner</a>` : ''}
-              <button class="btn-enquire" onclick="openEnquiry()">💬 Send Enquiry</button>
+              ${isLoggedIn && !isOwner ? `<button class="btn-enquire" onclick="openEnquiry()">💬 Send Enquiry</button>` : ''}
             </div>
-            <div style="font-size:12px;color:var(--text-muted);text-align:center;">🔒 Your contact is kept private</div>
+            ${canBook ? `<a href="booking.html?id=${l.id}" class="book-btn">🏠 Book This Property</a>` : ''}
+            ${!isLoggedIn ? `<a href="login.html" class="book-btn" style="background:linear-gradient(135deg,#10b981,#059669)">🔑 Login to Book</a>` : ''}
+            <div style="font-size:12px;color:var(--text-muted);text-align:center;margin-top:8px;">🔒 Your contact is kept private</div>
           </div>
         </div>
       </div>`;

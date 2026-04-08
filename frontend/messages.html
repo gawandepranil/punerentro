@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Messages - PuneRentro</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="logo"><span class="logo-mark">P</span><span>PuneRentro</span></a>
+      <div class="nav-links">
+        <a href="listings.html">Browse</a>
+        <a href="saved.html">Saved ❤️</a>
+        <a href="messages.html">Messages</a>
+        <a href="about.html">About</a>
+      </div>
+      <div class="nav-actions" id="navActions">
+        <a href="login.html" class="btn-ghost">Login</a>
+        <a href="register.html" class="btn-primary">Register</a>
+      </div>
+      <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="container">
+    <section class="section">
+      <div class="section-header">
+        <h1>Messages</h1>
+        <p>Connect with property owners and seekers</p>
+      </div>
+
+      <div class="messages-layout">
+        <div class="conversations-panel">
+          <h3>Conversations</h3>
+          <div id="conversationsList"></div>
+        </div>
+        <div class="chat-panel">
+          <div id="chatHeader" class="chat-header" style="display: none;">
+            <div class="chat-user">
+              <div class="chat-avatar" id="chatAvatar"></div>
+              <div>
+                <div class="chat-name" id="chatName"></div>
+                <div class="chat-status" id="chatStatus"></div>
+              </div>
+            </div>
+          </div>
+          <div id="chatMessages" class="chat-messages"></div>
+          <div id="chatInput" class="chat-input" style="display: none;">
+            <input type="text" id="messageText" placeholder="Type a message..." onkeypress="handleKeyPress(event)">
+            <button onclick="sendMessage()">Send</button>
+          </div>
+          <div id="chatEmpty" class="chat-empty">
+            <div class="empty-icon">💬</div>
+            <h3>Select a conversation</h3>
+            <p>Choose a conversation from the list to start messaging</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2026 PuneRentro. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.socket.io/4.0.0/socket.io.min.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    let currentConversation = null;
+    if (!api.isLoggedIn()) {
+      window.location.href = 'login.html';
+    }
+    const user = api.getUser();
+    const socket = io('http://localhost:5000');
+    if (user) {
+      socket.emit('join', user.id);
+    }
+
+    // Listen for new messages
+    socket.on('newMessage', (message) => {
+      if (currentConversation && (message.from_user_id === currentConversation.id || message.to_user_id === currentConversation.id)) {
+        loadMessages();
+        loadConversations();
+      }
+    });
+
+    async function loadConversations() {
+      if (!api.isLoggedIn()) {
+        window.location.href = 'login.html';
+        return;
+      }
+      try {
+        const conversations = await api.getConversations();
+        const list = document.getElementById('conversationsList');
+        if (conversations.length === 0) {
+          list.innerHTML = '<p>No conversations yet. Start by sending enquiries!</p>';
+        } else {
+          list.innerHTML = conversations.map(c => `
+            <div class="conversation-item ${currentConversation?.id === c.id ? 'active' : ''}" onclick="openConversation(event)" data-id="${c.id}" data-name="${escHtml(c.name)}" data-avatar="${c.avatar || ''}" data-unread="${c.unread_count}">
+              <div class="conversation-avatar">${c.avatar ? `<img src="${c.avatar}" alt="${c.name}"/>` : c.name[0].toUpperCase()}</div>
+              <div class="conversation-info">
+                <div class="conversation-name">${escHtml(c.name)}</div>
+                <div class="conversation-last">${escHtml(c.last_message || 'No messages yet')}</div>
+              </div>
+              ${c.unread_count > 0 ? `<div class="unread-badge">${c.unread_count}</div>` : ''}
+            </div>
+          `).join('');
+        }
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function openConversation(event) {
+      const el = event.currentTarget;
+      const userId = el.dataset.id;
+      const name = el.dataset.name;
+      const avatar = el.dataset.avatar;
+      currentConversation = { id: Number(userId), name, avatar };
+      document.querySelectorAll('.conversation-item').forEach(item => item.classList.remove('active'));
+      el.classList.add('active');
+
+      document.getElementById('chatHeader').style.display = 'flex';
+      document.getElementById('chatInput').style.display = 'flex';
+      document.getElementById('chatEmpty').style.display = 'none';
+
+      document.getElementById('chatName').textContent = name;
+      document.getElementById('chatStatus').textContent = 'Active';
+      const avatarEl = document.getElementById('chatAvatar');
+      avatarEl.innerHTML = avatar ? `<img src="${avatar}" alt="${name}"/>` : name[0].toUpperCase();
+
+      await loadMessages();
+    }
+
+    async function loadMessages() {
+      if (!currentConversation) return;
+      try {
+        const messages = await api.getMessages(currentConversation.id);
+        const container = document.getElementById('chatMessages');
+        container.innerHTML = messages.map(m => `
+          <div class="message ${m.from_user_id === api.getUser()?.id ? 'sent' : 'received'}">
+            <div class="message-content">${escHtml(m.message)}</div>
+            <div class="message-time">${new Date(m.created_at).toLocaleTimeString()}</div>
+          </div>
+        `).join('');
+        container.scrollTop = container.scrollHeight;
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function sendMessage() {
+      const text = document.getElementById('messageText').value.trim();
+      if (!text || !currentConversation) return;
+      try {
+        await api.sendMessage(currentConversation.id, null, text);
+        document.getElementById('messageText').value = '';
+        socket.emit('stopTyping', { to: currentConversation.id, from: user.id });
+        await loadMessages();
+        await loadConversations();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    function handleKeyPress(event) {
+      if (event.key === 'Enter') sendMessage();
+    }
+
+    // Typing indicators
+    document.getElementById('messageText').addEventListener('input', (e) => {
+      if (!currentConversation) return; // guard: no conversation selected
+      if (e.target.value.trim()) {
+        socket.emit('typing', { to: currentConversation.id, from: user.id });
+      } else {
+        socket.emit('stopTyping', { to: currentConversation.id, from: user.id });
+      }
+    });
+
+    socket.on('typing', (data) => {
+      if (currentConversation && data.from === currentConversation.id) {
+        document.getElementById('chatStatus').textContent = 'Typing...';
+      }
+    });
+
+    socket.on('stopTyping', (data) => {
+      if (currentConversation && data.from === currentConversation.id) {
+        document.getElementById('chatStatus').textContent = 'Active';
+      }
+    });
+
+    loadConversations();
+  </script>
+</body>
+</html>

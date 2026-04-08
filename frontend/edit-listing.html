@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Edit Listing – PuneRentro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+<nav class="navbar" id="navbar">
+  <div class="nav-container">
+    <a href="index.html" class="logo"><span class="logo-mark">P</span><span>PuneRentro</span></a>
+    <div class="nav-links">
+      <a href="listings.html">Browse</a>
+      <a href="dashboard.html">Dashboard</a>
+    </div>
+    <div class="nav-actions" id="navActions"></div>
+    <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<div style="max-width:760px;margin:80px auto 60px;padding:0 24px;">
+  <div style="margin-bottom:28px;">
+    <a href="dashboard.html" style="color:var(--primary);font-size:14px;">← Back to Dashboard</a>
+    <h1 style="font-family:var(--font);font-size:1.8rem;margin-top:10px;">✏️ Edit Listing</h1>
+    <p style="color:var(--text-secondary);">Update your property details below.</p>
+  </div>
+
+  <div style="background:#fff;border:1px solid var(--border);border-radius:20px;padding:36px;" id="editForm">
+    <div style="text-align:center;padding:40px;color:var(--text-muted);">Loading listing...</div>
+  </div>
+</div>
+
+<script src="js/api.js?v=4"></script>
+<script src="js/app.js?v=4"></script>
+<script>
+if (!api.isLoggedIn()) window.location.href = 'login.html';
+
+const id = new URLSearchParams(location.search).get('id');
+if (!id) { alert('No listing ID provided'); window.location.href = 'dashboard.html'; }
+
+let listing = null;
+
+async function loadListing() {
+  try {
+    listing = await api.getListing(id);
+    const user = api.getUser();
+    if (listing.user_id !== user.id && !api.isAdmin()) {
+      showToast('You can only edit your own listings', 'error');
+      setTimeout(() => window.location.href = 'dashboard.html', 1500);
+      return;
+    }
+    renderForm(listing);
+  } catch(e) {
+    document.getElementById('editForm').innerHTML = `<div style="color:#ef4444;text-align:center;padding:40px;">Failed to load listing: ${e.message}</div>`;
+  }
+}
+
+function renderForm(l) {
+  const amenityList = ['wifi','ac','parking','meals','laundry','gym','security','water','electricity'];
+  const selected = (l.amenities || '').split(',').map(a => a.trim());
+  document.getElementById('editForm').innerHTML = `
+    <div class="form-group">
+      <label>Listing Title *</label>
+      <input type="text" id="eTitle" value="${escHtml(l.title)}" placeholder="e.g. Spacious 2BHK in Baner"/>
+    </div>
+    <div class="form-group">
+      <label>Description</label>
+      <textarea id="eDesc" rows="4" placeholder="Describe the property...">${escHtml(l.description || '')}</textarea>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Listing Type *</label>
+        <select id="eType">
+          ${['room','pg','flat','roommate'].map(t => `<option value="${t}" ${l.listing_type===t?'selected':''}>${t.toUpperCase()}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>BHK Type</label>
+        <select id="eBHK">
+          <option value="">Not applicable</option>
+          ${['1BHK','2BHK','3BHK','Studio','4BHK+'].map(b => `<option value="${b}" ${l.bhk_type===b?'selected':''}>${b}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Monthly Rent (₹) *</label>
+        <input type="number" id="ePrice" value="${l.price}" min="0" placeholder="e.g. 8000"/>
+      </div>
+      <div class="form-group">
+        <label>Preferred For</label>
+        <select id="eGender">
+          <option value="any" ${l.preferred_gender==='any'?'selected':''}>Any</option>
+          <option value="male" ${l.preferred_gender==='male'?'selected':''}>Male</option>
+          <option value="female" ${l.preferred_gender==='female'?'selected':''}>Female</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Area/Locality *</label>
+        <input type="text" id="eArea" value="${escHtml(l.area||'')}" placeholder="e.g. Baner"/>
+      </div>
+      <div class="form-group">
+        <label>Full Address *</label>
+        <input type="text" id="eAddress" value="${escHtml(l.address||'')}" placeholder="Building, Street, Pune"/>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Amenities</label>
+      <div class="checkbox-group">
+        ${amenityList.map(a => `
+          <label style="display:inline-flex;align-items:center;gap:6px;margin-right:16px;margin-bottom:8px;cursor:pointer;">
+            <input type="checkbox" value="${a}" ${selected.includes(a)?'checked':''}/> ${a.charAt(0).toUpperCase()+a.slice(1)}
+          </label>
+        `).join('')}
+      </div>
+    </div>
+    <div class="form-error" id="eError"></div>
+    <div style="display:flex;gap:12px;margin-top:8px;">
+      <button class="btn-submit" id="saveBtn" onclick="saveListing()">Save Changes ✓</button>
+      <a href="dashboard.html" style="flex:1;text-align:center;padding:14px;border:1px solid var(--border);border-radius:10px;color:var(--text-secondary);text-decoration:none;">Cancel</a>
+    </div>
+  `;
+}
+
+function escHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+async function saveListing() {
+  const title   = document.getElementById('eTitle').value.trim();
+  const desc    = document.getElementById('eDesc').value.trim();
+  const type    = document.getElementById('eType').value;
+  const bhk     = document.getElementById('eBHK').value;
+  const price   = document.getElementById('ePrice').value;
+  const gender  = document.getElementById('eGender').value;
+  const area    = document.getElementById('eArea').value.trim();
+  const address = document.getElementById('eAddress').value.trim();
+  const amenities = [...document.querySelectorAll('.checkbox-group input:checked')].map(c=>c.value).join(',');
+  const errEl   = document.getElementById('eError');
+
+  if (!title || !price || !area || !address) {
+    errEl.textContent = '⚠ Title, price, area and address are required.';
+    errEl.classList.add('show');
+    return;
+  }
+  errEl.classList.remove('show');
+  const btn = document.getElementById('saveBtn');
+  btn.textContent = 'Saving...'; btn.disabled = true;
+
+  try {
+    await api.updateListing(id, { title, description: desc, price: parseFloat(price), area, address, listing_type: type, preferred_gender: gender, bhk_type: bhk || null, amenities: amenities || null });
+    showToast('Listing updated successfully ✅');
+    setTimeout(() => window.location.href = 'dashboard.html', 800);
+  } catch(e) {
+    errEl.textContent = '⚠ ' + e.message;
+    errEl.classList.add('show');
+    btn.textContent = 'Save Changes ✓'; btn.disabled = false;
+  }
+}
+
+loadListing();
+</script>
+</body>
+</html>

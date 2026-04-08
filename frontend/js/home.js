@@ -5,15 +5,17 @@ async function loadHomeListings() {
   const grid = document.getElementById('homeListings');
   if (!grid) return;
   try {
-    const { listings } = await api.getListings({ limit: 6 });
+    const { listings, total } = await api.getListings({ limit: 6 });
+    document.getElementById('statListings')?.textContent = `${total}+`;
     if (!listings.length) {
       grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">🏠</div><h3>No listings yet</h3><p>Be the first to post a listing!</p><a href="post-listing.html" class="btn-primary">Post Listing</a></div>`;
       return;
     }
     grid.innerHTML = listings.map(renderListingCard).join('');
   } catch (e) {
-    // If backend isn't running, show sample cards
-    grid.innerHTML = getSampleListings().map(renderListingCard).join('');
+    const samples = getSampleListings();
+    document.getElementById('statListings')?.textContent = `${samples.length}+`;
+    grid.innerHTML = samples.map(renderListingCard).join('');
   }
 }
 

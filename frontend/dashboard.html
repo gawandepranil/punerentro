@@ -7,6 +7,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    .booking-row { background:#fff; border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:14px; }
+    .booking-row:hover { border-color: var(--primary); }
+    .booking-top { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; }
+    .booking-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+    .btn-sm { padding:8px 16px; border-radius:8px; border:1.5px solid var(--border); background:#fff; font-size:13px; font-weight:600; cursor:pointer; transition:.2s; }
+    .btn-sm:hover { border-color:var(--primary); color:var(--primary); }
+    .btn-sm.approve { border-color:#10b981; color:#065f46; }
+    .btn-sm.reject  { border-color:#ef4444; color:#b91c1c; }
+    .btn-sm.pay     { background:linear-gradient(135deg,#6366f1,#8b5cf6); color:#fff; border-color:transparent; }
+  </style>
 </head>
 <body>
 <nav class="navbar" id="navbar">
@@ -14,7 +25,7 @@
     <a href="index.html" class="logo"><span class="logo-mark">P</span><span>PuneRentro</span></a>
     <div class="nav-links"><a href="listings.html">Browse</a></div>
     <div class="nav-actions" id="navActions">
-      <a href="post-listing.html" class="btn-ghost">+ Post Listing</a>
+      <a href="post-listing.html" class="btn-ghost" id="navPostBtn">+ Post Listing</a>
       <a href="#" onclick="api.logout()" class="btn-primary">Logout</a>
     </div>
     <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
@@ -22,19 +33,32 @@
 </nav>
 
 <div class="dashboard-page">
-  <div class="dashboard-header">
     <div class="container">
-      <h1 id="dashGreeting">👋 Welcome back!</h1>
-      <p style="color:var(--text-secondary);margin-top:4px;">Manage your listings and enquiries</p>
+      <div class="dashboard-header">
+        <div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <h1 id="dashTitle">My Dashboard</h1>
+            <span id="roleBadge" style="font-size:12px;font-weight:700;padding:4px 12px;border-radius:20px;background:var(--primary);color:#fff;"></span>
+          </div>
+          <p id="dashSubtitle">Manage your listings and connections</p>
+          <div id="agentPendingNotice" style="display:none;background:#fffbeb;border:1px solid #fcd34d;border-radius:10px;padding:12px 16px;margin-top:12px;font-size:14px;color:#92400e;">
+            ⏳ <strong>Your agent account is pending approval.</strong> An admin will review within 24 hours.
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;" id="dashActions">
+          <a href="post-listing.html" class="btn-primary" id="postBtn" style="display:none;">+ Post Listing</a>
+          <a href="admin.html" class="btn-ghost" id="adminBtn" style="display:none;">🛡️ Admin Panel</a>
+        </div>
+      </div>
     </div>
-  </div>
   <div class="container">
     <div class="dashboard-layout">
       <aside class="dashboard-sidebar">
         <nav class="sidebar-nav">
-          <a href="#" class="active" onclick="showTab('listings', this)">🏠 My Listings</a>
-          <a href="#" onclick="showTab('enquiries', this)">💬 Enquiries</a>
-          <a href="post-listing.html">➕ Post New</a>
+          <a href="#" class="active" onclick="showTab('listings', this)" id="tabListingsLink">🏠 My Listings</a>
+          <a href="#" onclick="showTab('enquiries', this)" id="tabEnquiriesLink">💬 Enquiries</a>
+          <a href="#" onclick="showTab('bookings', this)" id="tabBookingsLink">📋 Bookings</a>
+          <a href="post-listing.html" id="sidebarPostBtn">➕ Post New</a>
           <a href="#" onclick="api.logout()">🚪 Logout</a>
         </nav>
       </aside>
@@ -42,13 +66,13 @@
         <!-- Listings Tab -->
         <div id="tab-listings">
           <div class="dashboard-stat-cards" id="statCards">
-            <div class="stat-card"><div class="stat-num" id="totalListings">–</div><div class="stat-label">Total Listings</div></div>
-            <div class="stat-card"><div class="stat-num" id="activeListings">–</div><div class="stat-label">Active Listings</div></div>
-            <div class="stat-card"><div class="stat-num" id="enquiryCount">–</div><div class="stat-label">Enquiries</div></div>
+            <div class="stat-card"><div class="stat-num" id="totalListings">–</div><div class="stat-label" id="labelTotal">Total Listings</div></div>
+            <div class="stat-card"><div class="stat-num" id="activeListings">–</div><div class="stat-label" id="labelActive">Active Listings</div></div>
+            <div class="stat-card"><div class="stat-num" id="enquiryCount">–</div><div class="stat-label" id="labelEnquiry">Enquiries</div></div>
           </div>
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
-            <h2 style="font-size:1.3rem;">My Listings</h2>
-            <a href="post-listing.html" class="btn-primary" style="padding:10px 18px;font-size:14px;">+ Post New</a>
+          <div id="listingsTabHeader" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+            <h2 style="font-size:1.3rem;" id="listingsTabTitle">My Listings</h2>
+            <a href="post-listing.html" class="btn-primary" id="tabPostBtn" style="padding:10px 18px;font-size:14px;">+ Post New</a>
           </div>
           <div id="myListingsGrid" class="listings-grid">
             <div class="listing-skeleton"></div>
@@ -57,46 +81,109 @@
         </div>
         <!-- Enquiries Tab -->
         <div id="tab-enquiries" style="display:none;">
-          <h2 style="font-size:1.3rem;margin-bottom:16px;">Enquiries on My Listings</h2>
+          <h2 id="enquiriesTabTitle" style="font-size:1.3rem;margin-bottom:16px;">Enquiries on My Listings</h2>
           <div id="enquiriesList"></div>
+        </div>
+        <!-- Bookings Tab -->
+        <div id="tab-bookings" style="display:none;">
+          <h2 id="bookingsTabTitle" style="font-size:1.3rem;margin-bottom:16px;">My Bookings</h2>
+          <div id="bookingsList"></div>
         </div>
       </div>
     </div>
   </div>
 </div>
 
-<footer class="footer"><div class="container"><div class="footer-bottom"><p>© 2024 PuneRentro. Made by <strong>Pragati</strong>.</p></div></div></footer>
+<footer class="footer"><div class="container"><div class="footer-bottom"><p>© 2026 PuneRentro. Made by <strong>Pragati</strong>.</p></div></div></footer>
 
-<script src="js/api.js"></script>
-<script src="js/app.js"></script>
+<script src="js/api.js?v=5"></script>
+<script src="js/app.js?v=5"></script>
 <script>
   if (!api.isLoggedIn()) { window.location.href = 'login.html'; }
 
   const user = api.getUser();
-  if (user) document.getElementById('dashGreeting').textContent = `👋 Welcome, ${user.name?.split(' ')[0]}!`;
+  const isCustomer = user?.role === 'customer';
+  const isAgent    = user?.role === 'agent';
+  const isAdmin    = user?.role === 'admin';
+
+  if (user) {
+    document.getElementById('dashTitle').textContent = `Welcome, ${user.name?.split(' ')[0]}!`;
+    const badge = document.getElementById('roleBadge');
+    badge.textContent = (user.role || 'customer').toUpperCase();
+
+    if (isAdmin) {
+      badge.style.background = '#8b5cf6';
+      document.getElementById('adminBtn').style.display = 'inline-block';
+      document.getElementById('postBtn').style.display = 'inline-block';
+      document.getElementById('bookingsTabTitle').textContent = 'Bookings Received';
+    } else if (isAgent) {
+      badge.style.background = '#f59e0b';
+      if (user.agent_approved) {
+        document.getElementById('postBtn').style.display = 'inline-block';
+        document.getElementById('bookingsTabTitle').textContent = 'Bookings Received';
+      } else {
+        document.getElementById('agentPendingNotice').style.display = 'block';
+      }
+    } else {
+      // CUSTOMER
+      badge.style.background = '#10b981';
+      document.getElementById('dashSubtitle').textContent = 'Browse, save, and book properties you love';
+      const sidebarPost = document.getElementById('sidebarPostBtn');
+      if (sidebarPost) sidebarPost.style.display = 'none';
+      const tabPost = document.getElementById('tabPostBtn');
+      if (tabPost) tabPost.style.display = 'none';
+      const navPost = document.getElementById('navPostBtn');
+      if (navPost) navPost.style.display = 'none';
+
+      // Rename tabs for customer
+      document.getElementById('tabListingsLink').innerHTML = '❤️ Saved Properties';
+      document.getElementById('listingsTabTitle').textContent = 'My Saved Properties';
+      document.getElementById('labelTotal').textContent   = 'Saved Properties';
+      document.getElementById('labelActive').textContent  = 'Available Now';
+      document.getElementById('labelEnquiry').textContent = 'Enquiries Sent';
+      document.getElementById('enquiriesTabTitle').textContent = 'My Sent Enquiries';
+      document.getElementById('bookingsTabTitle').textContent  = 'My Bookings';
+    }
+  }
 
   function showTab(tab, el) {
     document.querySelectorAll('.sidebar-nav a').forEach(a => a.classList.remove('active'));
     el?.classList.add('active');
-    document.getElementById('tab-listings').style.display = tab === 'listings' ? '' : 'none';
-    document.getElementById('tab-enquiries').style.display = tab === 'enquiries' ? '' : 'none';
+    ['listings','enquiries','bookings'].forEach(t => {
+      document.getElementById(`tab-${t}`).style.display = t === tab ? '' : 'none';
+    });
     if (tab === 'enquiries') loadEnquiries();
+    if (tab === 'bookings')  loadBookings();
   }
 
   async function loadMyListings() {
     const grid = document.getElementById('myListingsGrid');
     try {
-      const listings = await api.myListings();
+      let listings;
+      if (isCustomer) {
+        listings = await api.getSavedListings();
+      } else {
+        listings = await api.myListings();
+      }
+      const enquiries = isCustomer ? [] : await api.getEnquiries().catch(() => []);
+
       document.getElementById('totalListings').textContent = listings.length;
-      document.getElementById('activeListings').textContent = listings.filter(l=>l.is_active).length;
+      document.getElementById('activeListings').textContent = isCustomer
+        ? listings.length
+        : listings.filter(l => l.is_active).length;
+      document.getElementById('enquiryCount').textContent = isCustomer ? '–' : enquiries.length;
+
       if (!listings.length) {
-        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">🏠</div><h3>No listings yet</h3><p>Post your first listing for free!</p><a href="post-listing.html" class="btn-primary">Post Listing</a></div>`;
+        const cta = (isAgent && user.agent_approved) || isAdmin
+          ? `<a href="post-listing.html" class="btn-primary">Post Listing</a>`
+          : `<a href="listings.html" class="btn-primary">Browse Properties</a>`;
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">${isCustomer ? '❤️' : '🏠'}</div><h3>No ${isCustomer ? 'saved properties' : 'listings'}</h3><p>${isCustomer ? 'Browse listings and save the ones you like!' : 'Post your first listing for free!'}</p>${cta}</div>`;
         return;
       }
       grid.innerHTML = listings.map(l => `
-        <div class="listing-card">
+        <div class="listing-card" onclick="window.location='listing.html?id=${l.id}'" style="cursor:pointer">
           <div class="listing-img">
-            ${l.images?.[0] ? `<img src="${l.images[0]}" alt="${l.title}"/>` : `<div class="listing-img-placeholder">🏠</div>`}
+            ${l.images?.[0] ? `<img src="${imgUrl(l.images[0])}" alt="${escHtml(l.title)}" loading="lazy"/>` : `<div class="listing-img-placeholder">🏠</div>`}
             <span class="listing-badge">${l.listing_type}</span>
           </div>
           <div class="listing-body">
@@ -104,14 +191,23 @@
             <div class="listing-title">${escHtml(l.title)}</div>
             <div class="listing-address">${escHtml(l.area || '')}</div>
             <div style="display:flex;gap:8px;margin-top:auto;padding-top:10px;border-top:1px solid var(--border);">
-              <a href="listing.html?id=${l.id}" class="btn-outline" style="flex:1;justify-content:center;font-size:13px;">View</a>
-              <button onclick="deleteListing(${l.id})" style="padding:8px 14px;border-radius:8px;border:1px solid var(--border);font-size:13px;color:var(--error);font-weight:600;cursor:pointer;">Delete</button>
+              <a href="listing.html?id=${l.id}" class="btn-outline" onclick="event.stopPropagation()" style="flex:1;justify-content:center;font-size:13px;padding:8px">View</a>
+              ${!isCustomer ? `<a href="edit-listing.html?id=${l.id}" class="btn-outline" onclick="event.stopPropagation()" style="flex:1;justify-content:center;font-size:13px;padding:8px">Edit</a>` : ''}
+              ${!isCustomer
+                ? `<button onclick="event.stopPropagation();deleteListing(${l.id})" style="padding:8px;border-radius:8px;border:1px solid var(--border);font-size:13px;color:var(--error);font-weight:600;cursor:pointer;">Delete</button>`
+                : `<button onclick="event.stopPropagation();unsaveListing(${l.id}, this)" style="padding:8px;border-radius:8px;border:1px solid var(--border);font-size:13px;color:var(--error);font-weight:600;cursor:pointer;">Unsave</button>`}
             </div>
           </div>
         </div>`).join('');
     } catch (e) {
-      grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><p>Connect your backend to see listings.</p><a href="post-listing.html" class="btn-primary">Post Listing</a></div>`;
+      grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><p>Failed to load. Please try again.</p></div>`;
     }
+  }
+
+  async function unsaveListing(id, btn) {
+    if (!confirm('Remove this from saved properties?')) return;
+    try { await api.unsaveListing(id); showToast('Removed from saved.'); loadMyListings(); }
+    catch (e) { showToast(e.message, 'error'); }
   }
 
   async function deleteListing(id) {
@@ -124,23 +220,120 @@
     const list = document.getElementById('enquiriesList');
     list.innerHTML = '<p style="color:var(--text-muted)">Loading...</p>';
     try {
-      const enquiries = await api.getEnquiries();
-      document.getElementById('enquiryCount').textContent = enquiries.length;
-      if (!enquiries.length) { list.innerHTML = `<div class="empty-state"><div class="empty-icon">💬</div><h3>No enquiries yet</h3><p>Enquiries on your listings will appear here.</p></div>`; return; }
-      list.innerHTML = enquiries.map(e => `
-        <div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:12px;">
-          <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
-            <strong>${escHtml(e.from_name)}</strong>
-            <span style="font-size:12px;color:var(--text-muted)">${new Date(e.created_at).toLocaleDateString('en-IN')}</span>
+      if (isCustomer) {
+        const enquiries = await api.getMyEnquiries();
+        document.getElementById('enquiryCount').textContent = enquiries.length;
+        if (!enquiries.length) { list.innerHTML = `<div class="empty-state"><div class="empty-icon">💬</div><h3>No enquiries sent yet</h3><p>Browse properties and send an enquiry to get started!</p><a href="listings.html" class="btn-primary" style="margin-top:12px">Browse Properties</a></div>`; return; }
+        list.innerHTML = enquiries.map(e => `
+          <div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:12px;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+              <strong><a href="listing.html?id=${e.listing_id}" style="color:var(--primary);text-decoration:none;">${escHtml(e.listing_title)}</a></strong>
+              <span style="font-size:12px;color:var(--text-muted)">${new Date(e.created_at).toLocaleDateString('en-IN')}</span>
+            </div>
+            <div style="font-size:13px;color:var(--text-muted);margin-bottom:10px;">Owner: ${escHtml(e.owner_name)} • ${escHtml(e.area || '')} • ₹${Number(e.price).toLocaleString('en-IN')}/mo</div>
+            <p style="font-size:15px;">${escHtml(e.message)}</p>
+            <div style="display:flex;gap:10px;margin-top:12px;">
+              <a href="listing.html?id=${e.listing_id}" style="font-size:13px;color:var(--primary);font-weight:600;">🏠 View Property</a>
+            </div>
+          </div>`).join('');
+      } else {
+        const enquiries = await api.getEnquiries();
+        document.getElementById('enquiryCount').textContent = enquiries.length;
+        if (!enquiries.length) { list.innerHTML = `<div class="empty-state"><div class="empty-icon">💬</div><h3>No enquiries yet</h3></div>`; return; }
+        list.innerHTML = enquiries.map(e => `
+          <div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:12px;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+              <strong>${escHtml(e.from_name)}</strong>
+              <span style="font-size:12px;color:var(--text-muted)">${new Date(e.created_at).toLocaleDateString('en-IN')}</span>
+            </div>
+            <div style="font-size:13px;color:var(--text-muted);margin-bottom:10px;">Re: ${escHtml(e.listing_title)}</div>
+            <p style="font-size:15px;">${escHtml(e.message)}</p>
+            <div style="display:flex;gap:10px;margin-top:12px;">
+              ${e.from_phone ? `<a href="tel:${e.from_phone}" style="font-size:13px;color:var(--success);font-weight:600;">📞 ${e.from_phone}</a>` : ''}
+              ${e.from_email ? `<a href="mailto:${e.from_email}" style="font-size:13px;color:var(--primary);font-weight:600;">✉️ ${e.from_email}</a>` : ''}
+            </div>
+          </div>`).join('');
+      }
+    } catch(e) { list.innerHTML = `<div class="empty-state"><p>Failed to load enquiries. Please try again.</p></div>`; }
+  }
+
+  // ── Bookings tab ─────────────────────────────────────────────────
+  async function loadBookings() {
+    const list = document.getElementById('bookingsList');
+    list.innerHTML = '<p style="color:var(--text-muted)">Loading...</p>';
+    try {
+      let bookings;
+      if (isCustomer) {
+        bookings = await api.getMyBookings();
+      } else {
+        bookings = await api.getReceivedBookings();
+      }
+
+      if (!bookings.length) {
+        list.innerHTML = `<div class="empty-state">
+          <div class="empty-icon">📋</div>
+          <h3>No bookings yet</h3>
+          <p>${isCustomer ? 'Browse properties and book one when you find something you like!' : 'Bookings from tenants will appear here.'}</p>
+          ${isCustomer ? `<a href="listings.html" class="btn-primary" style="margin-top:12px">Browse Properties</a>` : ''}
+        </div>`;
+        return;
+      }
+
+      list.innerHTML = bookings.map(b => {
+        const isOwner  = !isCustomer;
+        const canApprove = isOwner && b.status === 'pending';
+        const canPay     = isCustomer && b.status === 'payment_pending';
+        const canCancel  = isCustomer && ['pending','payment_pending'].includes(b.status);
+        const moveIn = new Date(b.move_in_date).toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' });
+
+        return `<div class="booking-row">
+          <div class="booking-top">
+            <div>
+              <strong><a href="listing.html?id=${b.listing_id}" style="color:var(--primary);text-decoration:none;">${escHtml(b.listing_title)}</a></strong>
+              <div style="font-size:13px;color:var(--text-muted);margin-top:2px;">${escHtml(b.area || '')} &bull; Move-in: ${moveIn} &bull; ${b.duration_months} month(s)</div>
+              ${isOwner ? `<div style="font-size:13px;margin-top:4px;">Tenant: <strong>${escHtml(b.tenant_name)}</strong> &bull; ${escHtml(b.tenant_email || '')} ${b.tenant_phone ? `&bull; 📞 ${b.tenant_phone}` : ''}</div>` : ''}
+              ${isCustomer ? `<div style="font-size:13px;margin-top:4px;">Owner: <strong>${escHtml(b.owner_name)}</strong></div>` : ''}
+              ${b.owner_notes ? `<div style="font-size:13px;color:var(--text-muted);margin-top:4px;font-style:italic;">Note: ${escHtml(b.owner_notes)}</div>` : ''}
+              ${b.documents_note ? `<div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">Documents: ${escHtml(b.documents_note)}</div>` : ''}
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+              ${bookingStatusBadge(b.status)}
+              <div style="font-size:12px;color:var(--text-muted);">${new Date(b.created_at).toLocaleDateString('en-IN')}</div>
+            </div>
           </div>
-          <div style="font-size:13px;color:var(--text-muted);margin-bottom:10px;">Re: ${escHtml(e.listing_title)}</div>
-          <p style="font-size:15px;">${escHtml(e.message)}</p>
-          <div style="display:flex;gap:10px;margin-top:12px;">
-            ${e.from_phone ? `<a href="tel:${e.from_phone}" style="font-size:13px;color:var(--success);font-weight:600;">📞 ${e.from_phone}</a>` : ''}
-            ${e.from_email ? `<a href="mailto:${e.from_email}" style="font-size:13px;color:var(--primary);font-weight:600;">✉️ ${e.from_email}</a>` : ''}
+          <div style="font-size:13px;margin-top:8px;color:var(--text-secondary);">
+            Rent: ₹${Number(b.total_amount/b.duration_months).toLocaleString('en-IN')}/mo &bull; Total: ₹${Number(b.total_amount).toLocaleString('en-IN')} &bull; Deposit: ₹${Number(b.security_deposit).toLocaleString('en-IN')}
+            ${b.payment_method ? ` &bull; Payment: ${b.payment_method}${b.payment_ref ? ' (' + b.payment_ref + ')' : ''}` : ''}
           </div>
-        </div>`).join('');
-    } catch { list.innerHTML = '<div class="empty-state"><div class="empty-icon">💬</div><h3>No enquiries yet</h3></div>'; }
+          <div class="booking-actions">
+            ${canApprove ? `
+              <button class="btn-sm approve" onclick="handleBookingAction(${b.id},'approve')">✓ Approve</button>
+              <button class="btn-sm reject"  onclick="handleBookingAction(${b.id},'reject')">✕ Reject</button>
+            ` : ''}
+            ${canPay ? `<a href="booking.html?booking=${b.id}" class="btn-sm pay">💳 Complete Payment</a>` : ''}
+            ${canCancel ? `<button class="btn-sm" onclick="handleBookingAction(${b.id},'cancel')" style="color:var(--error);">Cancel</button>` : ''}
+            <a href="listing.html?id=${b.listing_id}" class="btn-sm">View Property ›</a>
+          </div>
+        </div>`;
+      }).join('');
+    } catch(e) {
+      list.innerHTML = `<div class="empty-state"><p>Failed to load bookings: ${e.message}</p></div>`;
+    }
+  }
+
+  async function handleBookingAction(id, action) {
+    const labels = { approve: 'approve this booking?', reject: 'reject this booking?', cancel: 'cancel this booking?' };
+    if (!confirm(`Are you sure you want to ${labels[action]}`)) return;
+    try {
+      let ownerNotes = '';
+      if (action === 'reject') {
+        ownerNotes = prompt('Reason for rejection (optional):') || '';
+      }
+      const statusMap = { approve: 'approved', reject: 'rejected', cancel: 'cancelled' };
+      await api.updateBookingStatus(id, statusMap[action], ownerNotes);
+      showToast(`Booking ${action}d successfully`);
+      loadBookings();
+    } catch(e) { showToast(e.message, 'error'); }
   }
 
   function escHtml(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }

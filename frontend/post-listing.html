@@ -1,208 +1,222 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Post Listing – PuneRentro</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com"/>
-  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="css/style.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
 </head>
+
 <body>
-<nav class="navbar" id="navbar">
-  <div class="nav-container">
-    <a href="index.html" class="logo"><span class="logo-mark">P</span><span>PuneRentro</span></a>
-    <div class="nav-actions" id="navActions">
-      <a href="login.html" class="btn-ghost">Login</a>
-      <a href="register.html" class="btn-primary">Register</a>
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="logo"><span class="logo-mark">P</span><span>PuneRentro</span></a>
+      <div class="nav-actions" id="navActions">
+        <a href="login.html" class="btn-ghost">Login</a>
+        <a href="register.html" class="btn-primary">Register</a>
+      </div>
+      <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
     </div>
-    <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
-  </div>
-</nav>
+  </nav>
 
-<div class="post-page">
-  <div class="post-header">
+  <div class="post-page">
+    <div class="post-header">
+      <div class="container">
+        <h1>📋 Post Your Listing</h1>
+        <p>Fill in the details below. It's free, no brokerage, no hidden charges.</p>
+      </div>
+    </div>
+
+    <div class="post-form-wrap">
+      <!-- Basic Info -->
+      <div class="post-card">
+        <h3>🏠 Basic Information</h3>
+        <div class="form-group">
+          <label>Listing Title *</label>
+          <input type="text" id="title" placeholder="e.g. Spacious Room in Baner near Highway" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Listing Type *</label>
+            <select id="listing_type">
+              <option value="">Select type</option>
+              <option value="room">Room</option>
+              <option value="pg">PG (Paying Guest)</option>
+              <option value="flat">Flat / Apartment</option>
+              <option value="roommate">Looking for Roommate</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>BHK Type (optional)</label>
+            <select id="bhk_type">
+              <option value="">Not applicable</option>
+              <option value="Studio">Studio</option>
+              <option value="1BHK">1 BHK</option>
+              <option value="2BHK">2 BHK</option>
+              <option value="3BHK">3 BHK</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Monthly Rent (₹) *</label>
+            <input type="number" id="price" placeholder="e.g. 7500" min="0" />
+          </div>
+          <div class="form-group">
+            <label>Preferred For</label>
+            <select id="preferred_gender">
+              <option value="any">Anyone</option>
+              <option value="male">Male Only</option>
+              <option value="female">Female Only</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Location -->
+      <div class="post-card">
+        <h3>📍 Location</h3>
+        <div class="form-group">
+          <label>Area / Locality *</label>
+          <select id="area">
+            <option value="">Select area</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Full Address *</label>
+          <input type="text" id="address" placeholder="Flat no, Building name, Street, Pune – 411XXX" />
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div class="post-card">
+        <h3>📝 Description</h3>
+        <div class="form-group">
+          <label>Tell us more about the place</label>
+          <textarea id="description"
+            placeholder="Describe the property — nearby landmarks, furnishing, availability date, house rules, etc."
+            rows="5"></textarea>
+        </div>
+      </div>
+
+      <!-- Amenities -->
+      <div class="post-card">
+        <h3>✅ Amenities Available</h3>
+        <div class="amenity-checks" id="amenityChecks">
+          <label class="amenity-check"><input type="checkbox" value="wifi" /> 📶 WiFi</label>
+          <label class="amenity-check"><input type="checkbox" value="ac" /> ❄️ AC</label>
+          <label class="amenity-check"><input type="checkbox" value="parking" /> 🅿️ Parking</label>
+          <label class="amenity-check"><input type="checkbox" value="meals" /> 🍽️ Meals</label>
+          <label class="amenity-check"><input type="checkbox" value="laundry" /> 🧺 Laundry</label>
+          <label class="amenity-check"><input type="checkbox" value="gym" /> 💪 Gym</label>
+          <label class="amenity-check"><input type="checkbox" value="security" /> 🔒 Security</label>
+          <label class="amenity-check"><input type="checkbox" value="water" /> 💧 24h Water</label>
+          <label class="amenity-check"><input type="checkbox" value="electricity" /> ⚡ Power Backup</label>
+        </div>
+      </div>
+
+      <!-- Images -->
+      <div class="post-card">
+        <h3>📸 Photos (optional)</h3>
+        <div class="upload-area" onclick="document.getElementById('images').click()">
+          <div class="upload-icon">📷</div>
+          <strong>Click to upload photos</strong>
+          <p>Upload up to 6 photos. JPG, PNG. Max 5MB each.</p>
+          <input type="file" id="images" multiple accept="image/*" style="display:none"
+            onchange="previewImages(this)" />
+        </div>
+        <div id="imagePreview" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;"></div>
+      </div>
+
+      <div class="form-error" id="formError"></div>
+      <button class="btn-submit" id="submitBtn" onclick="submitListing()">🚀 Post Listing</button>
+    </div>
+  </div>
+
+  <footer class="footer">
     <div class="container">
-      <h1>📋 Post Your Listing</h1>
-      <p>Fill in the details below. It's free, no brokerage, no hidden charges.</p>
-    </div>
-  </div>
-
-  <div class="post-form-wrap">
-    <!-- Basic Info -->
-    <div class="post-card">
-      <h3>🏠 Basic Information</h3>
-      <div class="form-group">
-        <label>Listing Title *</label>
-        <input type="text" id="title" placeholder="e.g. Spacious Room in Baner near Highway"/>
-      </div>
-      <div class="form-row">
-        <div class="form-group">
-          <label>Listing Type *</label>
-          <select id="listing_type">
-            <option value="">Select type</option>
-            <option value="room">Room</option>
-            <option value="pg">PG (Paying Guest)</option>
-            <option value="flat">Flat / Apartment</option>
-            <option value="roommate">Looking for Roommate</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>BHK Type (optional)</label>
-          <select id="bhk_type">
-            <option value="">Not applicable</option>
-            <option value="Studio">Studio</option>
-            <option value="1BHK">1 BHK</option>
-            <option value="2BHK">2 BHK</option>
-            <option value="3BHK">3 BHK</option>
-          </select>
-        </div>
-      </div>
-      <div class="form-row">
-        <div class="form-group">
-          <label>Monthly Rent (₹) *</label>
-          <input type="number" id="price" placeholder="e.g. 7500" min="0"/>
-        </div>
-        <div class="form-group">
-          <label>Preferred For</label>
-          <select id="preferred_gender">
-            <option value="any">Anyone</option>
-            <option value="male">Male Only</option>
-            <option value="female">Female Only</option>
-          </select>
-        </div>
+      <div class="footer-bottom">
+        <p>© 2024 PuneRentro. Made by <strong>Pragati</strong>.</p>
       </div>
     </div>
+  </footer>
 
-    <!-- Location -->
-    <div class="post-card">
-      <h3>📍 Location</h3>
-      <div class="form-group">
-        <label>Area / Locality *</label>
-        <select id="area">
-          <option value="">Select area</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label>Full Address *</label>
-        <input type="text" id="address" placeholder="Flat no, Building name, Street, Pune – 411XXX"/>
-      </div>
-    </div>
+  <script src="js/api.js?v=4"></script>
+  <script src="js/app.js?v=4"></script>
+  <script>
+    // Redirect if not logged in
+    if (!api.isLoggedIn()) {
+      alert('Please login to post a listing.');
+      window.location.href = 'login.html';
+    }
 
-    <!-- Description -->
-    <div class="post-card">
-      <h3>📝 Description</h3>
-      <div class="form-group">
-        <label>Tell us more about the place</label>
-        <textarea id="description" placeholder="Describe the property — nearby landmarks, furnishing, availability date, house rules, etc." rows="5"></textarea>
-      </div>
-    </div>
-
-    <!-- Amenities -->
-    <div class="post-card">
-      <h3>✅ Amenities Available</h3>
-      <div class="amenity-checks" id="amenityChecks">
-        <label class="amenity-check"><input type="checkbox" value="wifi"/> 📶 WiFi</label>
-        <label class="amenity-check"><input type="checkbox" value="ac"/> ❄️ AC</label>
-        <label class="amenity-check"><input type="checkbox" value="parking"/> 🅿️ Parking</label>
-        <label class="amenity-check"><input type="checkbox" value="meals"/> 🍽️ Meals</label>
-        <label class="amenity-check"><input type="checkbox" value="laundry"/> 🧺 Laundry</label>
-        <label class="amenity-check"><input type="checkbox" value="gym"/> 💪 Gym</label>
-        <label class="amenity-check"><input type="checkbox" value="security"/> 🔒 Security</label>
-        <label class="amenity-check"><input type="checkbox" value="water"/> 💧 24h Water</label>
-        <label class="amenity-check"><input type="checkbox" value="electricity"/> ⚡ Power Backup</label>
-      </div>
-    </div>
-
-    <!-- Images -->
-    <div class="post-card">
-      <h3>📸 Photos (optional)</h3>
-      <div class="upload-area" onclick="document.getElementById('images').click()">
-        <div class="upload-icon">📷</div>
-        <strong>Click to upload photos</strong>
-        <p>Upload up to 6 photos. JPG, PNG. Max 5MB each.</p>
-        <input type="file" id="images" multiple accept="image/*" style="display:none" onchange="previewImages(this)"/>
-      </div>
-      <div id="imagePreview" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;"></div>
-    </div>
-
-    <div class="form-error" id="formError"></div>
-    <button class="btn-submit" id="submitBtn" onclick="submitListing()">🚀 Post Listing</button>
-  </div>
-</div>
-
-<footer class="footer"><div class="container"><div class="footer-bottom"><p>© 2024 PuneRentro. Made by <strong>Pragati</strong>.</p></div></div></footer>
-
-<script src="js/api.js"></script>
-<script src="js/app.js"></script>
-<script>
-  // Redirect if not logged in
-  if (!api.isLoggedIn()) {
-    alert('Please login to post a listing.');
-    window.location.href = 'login.html';
-  }
-
-  // Load areas
-  api.getAreas().then(areas => {
-    const sel = document.getElementById('area');
-    areas.forEach(a => { const o = document.createElement('option'); o.value = a; o.textContent = a; sel.appendChild(o); });
-  }).catch(() => {
-    const areas = ['Baner','Balewadi','Hinjewadi','Kothrud','Shivajinagar','Aundh','Wakad','Pimple Saudagar','Viman Nagar','Kalyani Nagar','Koregaon Park','Hadapsar','Magarpatta','Warje','Sinhagad Road','Pashan','Sus','Deccan','FC Road','Camp'];
-    const sel = document.getElementById('area');
-    areas.forEach(a => { const o = document.createElement('option'); o.value = a; o.textContent = a; sel.appendChild(o); });
-  });
-
-  function previewImages(input) {
-    const preview = document.getElementById('imagePreview');
-    preview.innerHTML = '';
-    Array.from(input.files).forEach(file => {
-      const url = URL.createObjectURL(file);
-      const img = document.createElement('img');
-      img.src = url; img.style = 'width:80px;height:80px;object-fit:cover;border-radius:8px;border:1px solid var(--border)';
-      preview.appendChild(img);
+    // Load areas
+    api.getAreas().then(areas => {
+      const sel = document.getElementById('area');
+      areas.forEach(a => { const o = document.createElement('option'); o.value = a; o.textContent = a; sel.appendChild(o); });
+    }).catch(() => {
+      const areas = ['Baner', 'Balewadi', 'Hinjewadi', 'Kothrud', 'Shivajinagar', 'Aundh', 'Wakad', 'Pimple Saudagar', 'Viman Nagar', 'Kalyani Nagar', 'Koregaon Park', 'Hadapsar', 'Magarpatta', 'Warje', 'Sinhagad Road', 'Pashan', 'Sus', 'Deccan', 'FC Road', 'Camp'];
+      const sel = document.getElementById('area');
+      areas.forEach(a => { const o = document.createElement('option'); o.value = a; o.textContent = a; sel.appendChild(o); });
     });
-  }
 
-  async function submitListing() {
-    const btn = document.getElementById('submitBtn');
-    const errEl = document.getElementById('formError');
-    errEl.classList.remove('show');
-
-    const title = document.getElementById('title').value.trim();
-    const listing_type = document.getElementById('listing_type').value;
-    const price = document.getElementById('price').value;
-    const area = document.getElementById('area').value;
-    const address = document.getElementById('address').value.trim();
-
-    if (!title || !listing_type || !price || !address) {
-      errEl.textContent = 'Please fill in all required fields (*).';
-      errEl.classList.add('show'); return;
+    function previewImages(input) {
+      const preview = document.getElementById('imagePreview');
+      preview.innerHTML = '';
+      Array.from(input.files).forEach(file => {
+        const url = URL.createObjectURL(file);
+        const img = document.createElement('img');
+        img.src = url; img.style = 'width:80px;height:80px;object-fit:cover;border-radius:8px;border:1px solid var(--border)';
+        preview.appendChild(img);
+      });
     }
 
-    const amenities = Array.from(document.querySelectorAll('#amenityChecks input:checked')).map(el => el.value).join(',');
-    const formData = new FormData();
-    formData.append('title', title);
-    formData.append('listing_type', listing_type);
-    formData.append('price', price);
-    formData.append('area', area);
-    formData.append('address', address);
-    formData.append('description', document.getElementById('description').value);
-    formData.append('preferred_gender', document.getElementById('preferred_gender').value);
-    formData.append('bhk_type', document.getElementById('bhk_type').value);
-    formData.append('amenities', amenities);
-    const files = document.getElementById('images').files;
-    Array.from(files).forEach(f => formData.append('images', f));
+    async function submitListing() {
+      const btn = document.getElementById('submitBtn');
+      const errEl = document.getElementById('formError');
+      errEl.classList.remove('show');
 
-    btn.textContent = 'Posting...'; btn.disabled = true;
-    try {
-      await api.createListing(formData);
-      showToast('Listing posted successfully! 🎉');
-      setTimeout(() => window.location.href = 'dashboard.html', 1500);
-    } catch (e) {
-      errEl.textContent = e.message; errEl.classList.add('show');
-      btn.textContent = '🚀 Post Listing'; btn.disabled = false;
+      const title = document.getElementById('title').value.trim();
+      const listing_type = document.getElementById('listing_type').value;
+      const price = document.getElementById('price').value;
+      const area = document.getElementById('area').value;
+      const address = document.getElementById('address').value.trim();
+
+      if (!title || !listing_type || !price || !area || !address) {
+        errEl.textContent = 'Please fill in all required fields (Title, Type, Rent, Area, and Address).';
+        errEl.classList.add('show'); return;
+      }
+
+      const amenities = Array.from(document.querySelectorAll('#amenityChecks input:checked')).map(el => el.value).join(',');
+      const formData = new FormData();
+      formData.append('title', title);
+      formData.append('listing_type', listing_type);
+      formData.append('price', price);
+      formData.append('area', area);
+      formData.append('address', address);
+      formData.append('description', document.getElementById('description').value);
+      formData.append('preferred_gender', document.getElementById('preferred_gender').value);
+      formData.append('bhk_type', document.getElementById('bhk_type').value);
+      formData.append('amenities', amenities);
+      const files = document.getElementById('images').files;
+      Array.from(files).forEach(f => formData.append('images', f));
+
+      btn.textContent = 'Posting...'; btn.disabled = true;
+      try {
+        await api.createListing(formData);
+        showToast('Listing posted successfully! 🎉');
+        setTimeout(() => window.location.href = 'dashboard.html', 1500);
+      } catch (e) {
+        errEl.textContent = e.message; errEl.classList.add('show');
+        btn.textContent = '🚀 Post Listing'; btn.disabled = false;
+      }
     }
-  }
-</script>
+  </script>
 </body>
+
 </html>

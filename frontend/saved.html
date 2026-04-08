@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Saved Listings - PuneRentro</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="logo"><span class="logo-mark">P</span><span>PuneRentro</span></a>
+      <div class="nav-links">
+        <a href="listings.html">Browse</a>
+        <a href="saved.html">Saved ❤️</a>
+        <a href="messages.html">Messages</a>
+        <a href="about.html">About</a>
+      </div>
+      <div class="nav-actions" id="navActions">
+        <a href="login.html" class="btn-ghost">Login</a>
+        <a href="register.html" class="btn-primary">Register</a>
+      </div>
+      <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="container">
+    <section class="section">
+      <div class="section-header">
+        <h1>Saved Listings</h1>
+        <p>Your favorite properties</p>
+      </div>
+
+      <div id="savedGrid" class="listings-grid">
+        <!-- Listings will be loaded here -->
+      </div>
+
+      <div id="emptyState" class="empty-state" style="display: none;">
+        <h3>No saved listings yet</h3>
+        <p>Browse listings and save your favorites for later.</p>
+        <a href="listings.html" class="btn btn-primary">Browse Listings</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2026 PuneRentro. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="js/api.js?v=4"></script>
+  <script src="js/app.js?v=4"></script>
+  <script>
+    async function loadSavedListings() {
+      if (!api.isLoggedIn()) {
+        window.location.href = 'login.html';
+        return;
+      }
+      try {
+        const listings = await api.getSavedListings();
+        const grid = document.getElementById('savedGrid');
+        const empty = document.getElementById('emptyState');
+        if (listings.length === 0) {
+          grid.style.display = 'none';
+          empty.style.display = 'block';
+        } else {
+          grid.innerHTML = listings.map(l => renderListingCard({ ...l, is_saved: true })).join('');
+          empty.style.display = 'none';
+        }
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    loadSavedListings();
+  </script>
+</body>
+</html>

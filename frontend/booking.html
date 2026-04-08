@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Book Property – PuneRentro</title>
+  <meta name="description" content="Book a rental property on PuneRentro. Secure your move-in date and complete documentation."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    /* ── Booking page specific styles ── */
+    .booking-page { min-height: 100vh; padding: 100px 0 60px; background: var(--bg-page, #f8fafc); }
+    .booking-layout { display: grid; grid-template-columns: 1fr 380px; gap: 32px; align-items: start; }
+    @media (max-width: 900px) { .booking-layout { grid-template-columns: 1fr; } }
+
+    /* Steps */
+    .steps-bar { display: flex; gap: 0; margin-bottom: 32px; }
+    .step { flex: 1; padding: 14px 10px; text-align: center; background: #f1f5f9; font-size: 13px; font-weight: 600; color: var(--text-muted); position: relative; }
+    .step:not(:last-child)::after { content: '›'; position: absolute; right: -10px; top: 50%; transform: translateY(-50%); font-size: 20px; color: var(--border); z-index: 1; }
+    .step.active  { background: var(--primary); color: #fff; }
+    .step.done    { background: #d1fae5; color: #065f46; }
+    .step:first-child { border-radius: 12px 0 0 12px; }
+    .step:last-child  { border-radius: 0 12px 12px 0; }
+
+    /* Panels */
+    .booking-card { background: #fff; border-radius: 20px; border: 1px solid var(--border); padding: 32px; }
+    .booking-card h2 { font-family: var(--font); font-size: 1.4rem; margin-bottom: 6px; }
+    .booking-card .subtitle { color: var(--text-secondary); font-size: 14px; margin-bottom: 24px; }
+
+    /* Property summary card */
+    .prop-summary { background: #fff; border-radius: 20px; border: 1px solid var(--border); overflow: hidden; position: sticky; top: 100px; }
+    .prop-summary img { width: 100%; height: 180px; object-fit: cover; }
+    .prop-summary-img-placeholder { width: 100%; height: 180px; background: linear-gradient(135deg, #6366f1, #8b5cf6); display: flex; align-items: center; justify-content: center; font-size: 48px; }
+    .prop-summary-body { padding: 20px; }
+    .prop-summary-price { font-size: 1.5rem; font-weight: 800; color: var(--primary); }
+    .prop-summary-title { font-weight: 700; margin: 6px 0 4px; font-size: 1rem; }
+    .prop-summary-addr { font-size: 13px; color: var(--text-secondary); }
+    .prop-summary-divider { height: 1px; background: var(--border); margin: 16px 0; }
+    .cost-row { display: flex; justify-content: space-between; font-size: 14px; padding: 4px 0; }
+    .cost-row.total { font-weight: 700; font-size: 15px; border-top: 1px solid var(--border); padding-top: 10px; margin-top: 6px; }
+    .cost-row.highlight { color: var(--primary); }
+
+    /* Form */
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
+    .form-group { margin-bottom: 20px; }
+    .form-group label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; color: var(--text); }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 14px;
+      font-family: var(--font-body); outline: none; transition: border-color .2s, box-shadow .2s;
+      background: #fff; color: var(--text); box-sizing: border-box;
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99,102,241,.12);
+    }
+    .form-hint { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+    /* Payment methods */
+    .pay-methods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
+    .pay-method { border: 2px solid var(--border); border-radius: 12px; padding: 14px 8px; text-align: center; cursor: pointer; transition: .2s; }
+    .pay-method:hover { border-color: var(--primary); background: #f5f3ff; }
+    .pay-method.selected { border-color: var(--primary); background: #ede9fe; }
+    .pay-method-icon { font-size: 24px; display: block; margin-bottom: 4px; }
+    .pay-method-label { font-size: 11px; font-weight: 600; color: var(--text); }
+
+    /* Status panels */
+    .status-panel { text-align: center; padding: 40px 20px; }
+    .status-panel .icon { font-size: 64px; margin-bottom: 16px; }
+    .status-panel h2 { font-family: var(--font); font-size: 1.6rem; margin-bottom: 8px; }
+    .status-panel p { color: var(--text-secondary); max-width: 400px; margin: 0 auto 24px; }
+
+    /* Booking info table */
+    .info-table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+    .info-table td { padding: 10px 0; font-size: 14px; border-bottom: 1px solid var(--border); }
+    .info-table td:first-child { color: var(--text-muted); font-weight: 500; width: 50%; }
+    .info-table td:last-child { font-weight: 600; text-align: right; }
+    .info-table tr:last-child td { border-bottom: none; }
+
+    /* Buttons */
+    .btn-book { display: block; width: 100%; padding: 16px; background: var(--primary); color: #fff; border: none; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; font-family: var(--font); transition: .2s; }
+    .btn-book:hover:not(:disabled) { background: var(--primary-dark); transform: translateY(-1px); }
+    .btn-book:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-outline-sm { padding: 10px 20px; border: 1.5px solid var(--border); border-radius: 10px; background: #fff; font-size: 14px; font-weight: 600; cursor: pointer; transition: .2s; }
+    .btn-outline-sm:hover { background: #f9fafb; border-color: var(--primary); color: var(--primary); }
+
+    /* Checklist */
+    .doc-checklist { background: #f8fafc; border-radius: 12px; padding: 16px 20px; margin: 16px 0; }
+    .doc-checklist li { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; padding: 4px 0; color: var(--text-secondary); }
+    .doc-checklist li::before { content: '📄'; flex-shrink: 0; }
+
+    /* Breadcrumb */
+    .breadcrumb { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-muted); margin-bottom: 20px; }
+    .breadcrumb a { color: var(--primary); text-decoration: none; }
+    .breadcrumb a:hover { text-decoration: underline; }
+    .breadcrumb span { color: var(--text-muted); }
+  </style>
+</head>
+<body>
+<nav class="navbar" id="navbar">
+  <div class="nav-container">
+    <a href="index.html" class="logo"><span class="logo-mark">P</span><span>PuneRentro</span></a>
+    <div class="nav-links">
+      <a href="listings.html">Browse</a>
+    </div>
+    <div class="nav-actions" id="navActions">
+      <a href="login.html" class="btn-ghost">Login</a>
+      <a href="register.html" class="btn-primary">Register</a>
+    </div>
+    <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<div class="booking-page">
+  <div class="container">
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+      <a href="listings.html">Listings</a>
+      <span>›</span>
+      <a href="#" id="breadcrumbListing">Property</a>
+      <span>›</span>
+      <span>Book</span>
+    </div>
+
+    <!-- Steps bar -->
+    <div class="steps-bar" id="stepsBar">
+      <div class="step active" id="step1Label">1. Details</div>
+      <div class="step" id="step2Label">2. Confirm</div>
+      <div class="step" id="step3Label">3. Payment</div>
+      <div class="step" id="step4Label">4. Done</div>
+    </div>
+
+    <div class="booking-layout">
+      <!-- Left: steps -->
+      <div>
+
+        <!-- STEP 1: Booking details form -->
+        <div id="stepPanel1" class="booking-card">
+          <h2>📋 Booking Details</h2>
+          <p class="subtitle">Fill in your move-in details and any document notes.</p>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="moveInDate">Move-in Date *</label>
+              <input type="date" id="moveInDate" min="" required/>
+              <div class="form-hint">Choose your preferred move-in date</div>
+            </div>
+            <div class="form-group">
+              <label for="duration">Duration (months) *</label>
+              <select id="duration">
+                <option value="1">1 Month</option>
+                <option value="2">2 Months</option>
+                <option value="3">3 Months</option>
+                <option value="6" selected>6 Months</option>
+                <option value="11">11 Months</option>
+                <option value="12">12 Months (1 Year)</option>
+                <option value="24">24 Months (2 Years)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="docsNote">Documents & Notes <span style="font-weight:400;color:var(--text-muted)">(optional)</span></label>
+            <textarea id="docsNote" rows="3" placeholder="e.g. I have Aadhar Card, PAN Card, 2 months salary slip ready. Working professional, non-smoker."></textarea>
+            <div class="form-hint">Mention what documents you have ready and any special requests</div>
+          </div>
+
+          <div class="doc-checklist">
+            <p style="font-weight:600;font-size:13px;margin-bottom:8px;">📁 Typically required documents:</p>
+            <ul style="list-style:none;padding:0;margin:0;">
+              <li>Aadhar Card (front & back)</li>
+              <li>PAN Card</li>
+              <li>Last 3 months salary slip / Income proof</li>
+              <li>One passport-size photo</li>
+              <li>Previous rent agreement (if any)</li>
+            </ul>
+          </div>
+
+          <div id="step1Error" style="color:#ef4444;font-size:14px;margin-bottom:12px;display:none;"></div>
+          <button class="btn-book" onclick="goToStep2()">Continue → Review Booking</button>
+        </div>
+
+        <!-- STEP 2: Review & confirm -->
+        <div id="stepPanel2" class="booking-card" style="display:none;">
+          <h2>🔍 Review Your Booking</h2>
+          <p class="subtitle">Please review all details before submitting your booking request.</p>
+
+          <table class="info-table" id="reviewTable">
+            <!-- Filled by JS -->
+          </table>
+
+          <div style="background:#fffbeb;border:1px solid #fcd34d;border-radius:12px;padding:16px;margin:20px 0;">
+            <p style="margin:0;font-size:14px;color:#92400e;">
+              ⚠️ <strong>Note:</strong> Submitting this request does NOT guarantee the booking. The property owner will review and approve/reject your request. You'll be notified via the dashboard.
+            </p>
+          </div>
+
+          <div id="step2Error" style="color:#ef4444;font-size:14px;margin-bottom:12px;display:none;"></div>
+          <div style="display:flex;gap:12px;">
+            <button class="btn-outline-sm" onclick="goToStep(1)">← Back</button>
+            <button class="btn-book" style="flex:1;" id="submitBtn" onclick="submitBooking()">Submit Booking Request 🚀</button>
+          </div>
+        </div>
+
+        <!-- STEP 3: Payment -->
+        <div id="stepPanel3" class="booking-card" style="display:none;">
+          <h2>💳 Payment Details</h2>
+          <p class="subtitle">Your booking has been approved! Complete the payment to confirm.</p>
+
+          <div style="background:#d1fae5;border:1px solid #6ee7b7;border-radius:12px;padding:16px;margin-bottom:24px;">
+            <p style="margin:0;font-size:14px;color:#065f46;">✅ <strong>Owner approved your booking!</strong> Please complete payment to secure your room.</p>
+          </div>
+
+          <div class="form-group">
+            <label>Select Payment Method *</label>
+            <div class="pay-methods">
+              <div class="pay-method" onclick="selectPayment('UPI', this)">
+                <span class="pay-method-icon">📱</span>
+                <span class="pay-method-label">UPI / GPay</span>
+              </div>
+              <div class="pay-method" onclick="selectPayment('Bank Transfer', this)">
+                <span class="pay-method-icon">🏦</span>
+                <span class="pay-method-label">Bank Transfer</span>
+              </div>
+              <div class="pay-method" onclick="selectPayment('Cash', this)">
+                <span class="pay-method-icon">💵</span>
+                <span class="pay-method-label">Cash Payment</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="payRef">Reference / Transaction ID <span style="font-weight:400;color:var(--text-muted)">(optional for cash)</span></label>
+            <input type="text" id="payRef" placeholder="e.g. UPI:12345678 or TXN#ABC123"/>
+            <div class="form-hint">Enter your UPI transaction ID or bank reference number</div>
+          </div>
+
+          <div style="background:#f0fdf4;border-radius:12px;padding:16px;margin-bottom:20px;">
+            <div class="cost-row"><span>Monthly Rent</span><span id="payRent">—</span></div>
+            <div class="cost-row"><span>Duration</span><span id="payDuration">—</span></div>
+            <div class="cost-row"><span>Total Rent</span><span id="payTotal">—</span></div>
+            <div class="cost-row"><span>Security Deposit</span><span id="payDeposit">—</span></div>
+            <div class="cost-row total highlight"><span>Amount Due Now</span><span id="payDue">—</span></div>
+          </div>
+
+          <div id="step3Error" style="color:#ef4444;font-size:14px;margin-bottom:12px;display:none;"></div>
+          <button class="btn-book" id="payBtn" onclick="submitPayment()">Confirm Payment & Finalize Booking ✅</button>
+        </div>
+
+        <!-- STEP 4: Done -->
+        <div id="stepPanel4" class="booking-card" style="display:none;">
+          <div class="status-panel">
+            <div class="icon">🎉</div>
+            <h2>Booking Confirmed!</h2>
+            <p>Your booking is confirmed. The property owner has been notified. You can view your booking details anytime in your dashboard.</p>
+            <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+              <a href="dashboard.html" class="btn-book" style="display:inline-block;width:auto;text-decoration:none;padding:14px 28px;">Go to Dashboard</a>
+              <a href="listings.html" class="btn-outline-sm" style="display:inline-block;text-decoration:none;padding:14px 28px;">Browse More</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pending state -->
+        <div id="stepPanelPending" class="booking-card" style="display:none;">
+          <div class="status-panel">
+            <div class="icon">⏳</div>
+            <h2>Awaiting Owner Approval</h2>
+            <p>Your booking request has been sent! The property owner will review and approve/reject it. Check your dashboard for updates.</p>
+            <a href="dashboard.html" class="btn-book" style="display:inline-block;width:auto;text-decoration:none;padding:14px 28px;">View in Dashboard</a>
+          </div>
+        </div>
+
+        <!-- Rejected state -->
+        <div id="stepPanelRejected" class="booking-card" style="display:none;">
+          <div class="status-panel">
+            <div class="icon">😔</div>
+            <h2>Booking Not Approved</h2>
+            <p id="rejectedNote">The property owner was unable to approve your booking at this time. You can try another property or contact the owner directly.</p>
+            <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+              <a id="viewListingBtn" href="listings.html" class="btn-book" style="display:inline-block;width:auto;text-decoration:none;padding:14px 28px;">View Property Again</a>
+              <a href="listings.html" class="btn-outline-sm" style="display:inline-block;text-decoration:none;padding:14px 28px;">Browse Other Properties</a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right: Property summary -->
+      <div>
+        <div class="prop-summary" id="propertySummary">
+          <div class="prop-summary-img-placeholder">🏠</div>
+          <div class="prop-summary-body">
+            <div class="prop-summary-price" id="summaryPrice">₹—</div>
+            <div class="prop-summary-title" id="summaryTitle">Loading...</div>
+            <div class="prop-summary-addr" id="summaryAddr">—</div>
+            <div class="prop-summary-divider"></div>
+            <div class="cost-row"><span>Monthly Rent</span><span id="summaryRent">—</span></div>
+            <div class="cost-row"><span>Security Deposit</span><span id="summaryDeposit">—</span></div>
+            <div class="cost-row"><span>Duration</span><span id="summaryDuration">—</span></div>
+            <div class="cost-row total"><span>Total Amount</span><span id="summaryTotal">—</span></div>
+          </div>
+        </div>
+
+        <!-- Owner info -->
+        <div class="prop-summary" id="ownerCard" style="margin-top:16px;padding:20px;display:none;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div id="ownerAvatar" style="width:48px;height:48px;border-radius:50%;background:var(--primary-light);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--primary);font-size:18px;flex-shrink:0;"></div>
+            <div>
+              <div style="font-weight:700;font-size:15px;" id="ownerName">—</div>
+              <div style="font-size:12px;color:var(--text-muted);">Property Owner</div>
+            </div>
+          </div>
+          <div id="ownerContact" style="margin-top:12px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="footer"><div class="container"><div class="footer-bottom"><p>© 2026 PuneRentro. Made by <strong>Pragati</strong>.</p></div></div></footer>
+
+<script src="js/api.js?v=5"></script>
+<script src="js/app.js?v=5"></script>
+<script>
+  // ── Auth guard
+  if (!api.isLoggedIn()) {
+    const returnTo = encodeURIComponent(window.location.href);
+    window.location.href = 'login.html?next=' + returnTo;
+  }
+
+  const params   = new URLSearchParams(window.location.search);
+  const listingId = params.get('id');
+  const bookingId = params.get('booking'); // If returning to an existing booking
+
+  if (!listingId && !bookingId) window.location.href = 'listings.html';
+
+  let listing       = null;
+  let currentBooking = null;
+  let selectedPaymentMethod = null;
+
+  // Set min date to tomorrow
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  document.getElementById('moveInDate').min = tomorrow.toISOString().split('T')[0];
+  document.getElementById('moveInDate').value = tomorrow.toISOString().split('T')[0];
+
+  // ── Load listing data
+  async function loadListing() {
+    try {
+      listing = await api.getListing(listingId);
+      document.title = `Book: ${listing.title} — PuneRentro`;
+
+      // Update breadcrumb
+      const breadLink = document.getElementById('breadcrumbListing');
+      breadLink.textContent = listing.title;
+      breadLink.href = `listing.html?id=${listingId}`;
+
+      // Property summary card
+      const img = listing.images?.[0];
+      const summaryImg = document.querySelector('.prop-summary-img-placeholder');
+      if (img) {
+        summaryImg.outerHTML = `<img src="${imgUrl(img)}" alt="${listing.title}" style="width:100%;height:180px;object-fit:cover;"/>`;
+      } else {
+        summaryImg.textContent = listing.listing_type === 'pg' ? '🏢' : listing.listing_type === 'flat' ? '🏠' : '🛏️';
+      }
+      document.getElementById('summaryPrice').textContent = `₹${Number(listing.price).toLocaleString('en-IN')}/mo`;
+      document.getElementById('summaryTitle').textContent = listing.title;
+      document.getElementById('summaryAddr').textContent  = listing.area + ', ' + (listing.address?.split(',').slice(-2).join(',').trim() || '');
+
+      // Owner card
+      const ownerCard = document.getElementById('ownerCard');
+      ownerCard.style.display = 'block';
+      const initials = listing.owner_name?.split(' ').map(n=>n[0]).join('').toUpperCase() || '?';
+      document.getElementById('ownerAvatar').textContent = initials;
+      document.getElementById('ownerName').textContent   = listing.owner_name;
+      document.getElementById('ownerContact').innerHTML  = `
+        ${listing.owner_phone ? `<a href="tel:${listing.owner_phone}" style="display:block;font-size:13px;color:var(--success);font-weight:600;text-decoration:none;margin-bottom:4px;">📞 ${listing.owner_phone}</a>` : ''}
+        ${listing.owner_email ? `<a href="mailto:${listing.owner_email}" style="display:block;font-size:13px;color:var(--primary);font-weight:600;text-decoration:none;">✉️ ${listing.owner_email}</a>` : ''}
+      `;
+
+      updateCostSummary();
+    } catch(e) {
+      showToast('Failed to load listing: ' + e.message, 'error');
+    }
+  }
+
+  // If returning to existing booking (e.g. from dashboard)
+  async function loadExistingBooking() {
+    try {
+      currentBooking = await api.getBooking(bookingId);
+      listing = { price: currentBooking.price, title: currentBooking.listing_title, area: currentBooking.area };
+
+      document.title = `Booking for ${currentBooking.listing_title} — PuneRentro`;
+
+      if (currentBooking.status === 'payment_pending') {
+        renderPaymentStep();
+      } else if (currentBooking.status === 'confirmed') {
+        showFinalStep();
+      } else if (currentBooking.status === 'rejected' || currentBooking.status === 'cancelled') {
+        showRejectedStep();
+      } else {
+        showPendingStep();
+      }
+    } catch(e) {
+      showToast('Failed to load booking: ' + e.message, 'error');
+    }
+  }
+
+  // ── Update cost summary on sidebar
+  function updateCostSummary() {
+    if (!listing) return;
+    const dur = parseInt(document.getElementById('duration')?.value || 6);
+    const price = parseFloat(listing.price);
+    const total = price * dur;
+    const deposit = price * 2;
+
+    document.getElementById('summaryRent').textContent    = `₹${price.toLocaleString('en-IN')}`;
+    document.getElementById('summaryDeposit').textContent = `₹${deposit.toLocaleString('en-IN')}`;
+    document.getElementById('summaryDuration').textContent = `${dur} month${dur > 1 ? 's' : ''}`;
+    document.getElementById('summaryTotal').textContent   = `₹${(total + deposit).toLocaleString('en-IN')}`;
+  }
+
+  document.getElementById('duration')?.addEventListener('change', updateCostSummary);
+
+  // ── Step navigation
+  function goToStep(n) {
+    [1,2,3,4].forEach(i => {
+      document.getElementById(`stepPanel${i}`).style.display = 'none';
+      const lbl = document.getElementById(`step${i}Label`);
+      lbl.classList.remove('active','done');
+      if (i < n)  lbl.classList.add('done');
+      if (i === n) lbl.classList.add('active');
+    });
+    document.getElementById(`stepPanel${n}`).style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function hideAllPanels() {
+    [1,2,3,4,'Pending','Rejected'].forEach(i => {
+      const el = document.getElementById(`stepPanel${i}`);
+      if (el) el.style.display = 'none';
+    });
+  }
+
+  // ── Step 1 → 2 (Review)
+  function goToStep2() {
+    const date = document.getElementById('moveInDate').value;
+    const dur  = document.getElementById('duration').value;
+    const err  = document.getElementById('step1Error');
+
+    if (!date) { err.textContent = '⚠ Please select a move-in date.'; err.style.display = 'block'; return; }
+    err.style.display = 'none';
+
+    const price   = parseFloat(listing.price);
+    const months  = parseInt(dur);
+    const total   = price * months;
+    const deposit = price * 2;
+    const docsNote = document.getElementById('docsNote').value.trim();
+
+    const d = new Date(date);
+    const dateStr = d.toLocaleDateString('en-IN', { day:'numeric', month:'long', year:'numeric' });
+
+    document.getElementById('reviewTable').innerHTML = `
+      <tr><td>Property</td><td>${listing.title}</td></tr>
+      <tr><td>Location</td><td>${listing.area || ''}</td></tr>
+      <tr><td>Move-in Date</td><td>${dateStr}</td></tr>
+      <tr><td>Duration</td><td>${months} month${months > 1 ? 's' : ''}</td></tr>
+      <tr><td>Monthly Rent</td><td>₹${price.toLocaleString('en-IN')}</td></tr>
+      <tr><td>Total Rent</td><td>₹${total.toLocaleString('en-IN')}</td></tr>
+      <tr><td>Security Deposit</td><td>₹${deposit.toLocaleString('en-IN')}</td></tr>
+      <tr><td><strong>Total Payable</strong></td><td><strong>₹${(total+deposit).toLocaleString('en-IN')}</strong></td></tr>
+      ${docsNote ? `<tr><td>Your Note</td><td style="font-style:italic">${escHtml(docsNote)}</td></tr>` : ''}
+    `;
+    goToStep(2);
+  }
+
+  // ── Submit booking to backend
+  async function submitBooking() {
+    const btn = document.getElementById('submitBtn');
+    const err = document.getElementById('step2Error');
+    btn.disabled = true;
+    btn.textContent = '⏳ Submitting...';
+    err.style.display = 'none';
+
+    try {
+      const date = document.getElementById('moveInDate').value;
+      const dur  = parseInt(document.getElementById('duration').value);
+      const docs = document.getElementById('docsNote').value.trim();
+
+      currentBooking = await api.createBooking(listingId, date, dur, docs);
+      showPendingStep();
+    } catch(e) {
+      err.textContent = '⚠ ' + e.message;
+      err.style.display = 'block';
+      btn.disabled = false;
+      btn.textContent = 'Submit Booking Request 🚀';
+    }
+  }
+
+  function showPendingStep() {
+    hideAllPanels();
+    document.getElementById('stepsBar').style.display = 'none';
+    document.getElementById('stepPanelPending').style.display = 'block';
+  }
+
+  function showRejectedStep() {
+    hideAllPanels();
+    document.getElementById('stepsBar').style.display = 'none';
+    const panel = document.getElementById('stepPanelRejected');
+    panel.style.display = 'block';
+    if (currentBooking?.owner_notes) {
+      document.getElementById('rejectedNote').textContent = 'Owner notes: ' + currentBooking.owner_notes;
+    }
+    const btn = document.getElementById('viewListingBtn');
+    if (btn && currentBooking?.listing_id) btn.href = `listing.html?id=${currentBooking.listing_id}`;
+  }
+
+  function renderPaymentStep() {
+    hideAllPanels();
+    document.getElementById('stepsBar').style.display = 'flex';
+    [1,2,3,4].forEach(i => {
+      const lbl = document.getElementById(`step${i}Label`);
+      lbl.classList.remove('active','done');
+      if (i < 3) lbl.classList.add('done');
+      if (i === 3) lbl.classList.add('active');
+    });
+    document.getElementById('stepPanel3').style.display = 'block';
+
+    // Fill in payment amounts
+    const price    = parseFloat(currentBooking.total_amount / currentBooking.duration_months);
+    const deposit  = parseFloat(currentBooking.security_deposit);
+    const total    = parseFloat(currentBooking.total_amount);
+    document.getElementById('payRent').textContent     = `₹${price.toLocaleString('en-IN')}/mo`;
+    document.getElementById('payDuration').textContent = `${currentBooking.duration_months} months`;
+    document.getElementById('payTotal').textContent    = `₹${total.toLocaleString('en-IN')}`;
+    document.getElementById('payDeposit').textContent  = `₹${deposit.toLocaleString('en-IN')}`;
+    document.getElementById('payDue').textContent      = `₹${(total + deposit).toLocaleString('en-IN')}`;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function selectPayment(method, el) {
+    document.querySelectorAll('.pay-method').forEach(m => m.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedPaymentMethod = method;
+  }
+
+  async function submitPayment() {
+    const btn = document.getElementById('payBtn');
+    const err = document.getElementById('step3Error');
+    if (!selectedPaymentMethod) {
+      err.textContent = '⚠ Please select a payment method.';
+      err.style.display = 'block';
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = '⏳ Processing...';
+    err.style.display = 'none';
+
+    try {
+      const ref = document.getElementById('payRef').value.trim();
+      await api.payBooking(currentBooking.id, selectedPaymentMethod, ref);
+      showFinalStep();
+    } catch(e) {
+      err.textContent = '⚠ ' + e.message;
+      err.style.display = 'block';
+      btn.disabled = false;
+      btn.textContent = 'Confirm Payment & Finalize Booking ✅';
+    }
+  }
+
+  function showFinalStep() {
+    hideAllPanels();
+    document.getElementById('stepsBar').style.display = 'flex';
+    [1,2,3,4].forEach(i => {
+      const lbl = document.getElementById(`step${i}Label`);
+      lbl.classList.remove('active','done');
+      if (i < 4) lbl.classList.add('done');
+      if (i === 4) lbl.classList.add('active');
+    });
+    document.getElementById('stepPanel4').style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function escHtml(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  // ── Init
+  if (bookingId) {
+    loadExistingBooking();
+  } else {
+    loadListing();
+  }
+</script>
+</body>
+</html>

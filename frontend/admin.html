@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel - PuneRentro</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    .admin-grid { display:grid; grid-template-columns: 240px 1fr; gap: 24px; margin-top:30px; }
+    .admin-sidebar { background:#fff; border:1px solid var(--border); border-radius:16px; padding:20px; height:max-content;}
+    .admin-sidebar button { display:block; width:100%; text-align:left; padding:12px 16px; margin-bottom:8px; border:none; background:transparent; border-radius:8px; font-weight:600; cursor:pointer; color:var(--text-secondary); transition:.2s; }
+    .admin-sidebar button.active { background:var(--primary-light); color:var(--primary); }
+    .admin-sidebar button:hover:not(.active) { background:#f9fafb; }
+    .admin-panel { background:#fff; border:1px solid var(--border); border-radius:16px; padding:24px; }
+    table { width: 100%; border-collapse: collapse; margin-top:20px; font-size:14px; }
+    th, td { text-align: left; padding: 12px; border-bottom: 1px solid var(--border); }
+    th { color: var(--text-muted); font-weight: 600; }
+    tr:last-child td { border-bottom: none; }
+    .badge { padding:4px 8px; border-radius:12px; font-size:12px; font-weight:600; }
+    .badge-customer { background:#e0f2fe; color:#0369a1; }
+    .badge-agent { background:#fef3c7; color:#b45309; }
+    .badge-admin { background:#ede9fe; color:#6d28d9; }
+    .badge-banned { background:#fee2e2; color:#b91c1c; }
+    .action-btn { padding:6px 12px; border:1px solid var(--border); border-radius:6px; cursor:pointer; background:#fff; font-size:12px; font-weight:500; }
+    .action-btn:hover { background:#f9fafb; }
+  </style>
+</head>
+<body>
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="logo"><span class="logo-mark">P</span><span>PuneRentro</span></a>
+      <div class="nav-links">
+        <a href="listings.html">Browse</a>
+        <a href="dashboard.html">Dashboard</a>
+      </div>
+      <div class="nav-actions" id="navActions"></div>
+    </div>
+  </nav>
+
+  <div class="container" style="margin-top:100px; margin-bottom: 60px;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;">
+      <div>
+        <h1 style="font-family:var(--font);font-size:2rem;">🛡️ Admin Dashboard</h1>
+        <p style="color:var(--text-secondary);">Manage users, agents, and platform content.</p>
+      </div>
+    </div>
+
+    <div class="admin-grid">
+      <div class="admin-sidebar">
+        <button class="tab-btn active" onclick="showTab('users', this)">👥 All Users</button>
+        <button class="tab-btn" onclick="showTab('agents', this)">⏳ Pending Agents</button>
+        <button class="tab-btn" onclick="showTab('listings', this)">🏠 All Listings</button>
+        <button class="tab-btn" onclick="showTab('reports', this)">🚩 Reports</button>
+      </div>
+
+      <div class="admin-panel">
+        
+        <!-- USERS TAB -->
+        <div id="usersTab" class="admin-tab" style="display:block;">
+          <h3>Users Management</h3>
+          <div id="usersList"><p>Loading...</p></div>
+        </div>
+
+        <!-- AGENTS TAB -->
+        <div id="agentsTab" class="admin-tab" style="display:none;">
+          <h3>Pending Agent Approvals</h3>
+          <p style="color:var(--text-muted);font-size:14px;margin-bottom:16px;">These users requested to become agents and post properties.</p>
+          <div id="agentsList"><p>Loading...</p></div>
+        </div>
+
+        <!-- LISTINGS TAB -->
+        <div id="listingsTab" class="admin-tab" style="display:none;">
+          <h3>Listings Management</h3>
+          <div id="listingsList"><p>Loading...</p></div>
+        </div>
+
+        <!-- REPORTS TAB -->
+        <div id="reportsTab" class="admin-tab" style="display:none;">
+          <h3>Platform Reports</h3>
+          <div id="reportsList"><p>Loading...</p></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container"><p>&copy; 2026 PuneRentro. All rights reserved.</p></div>
+  </footer>
+
+  <script src="js/api.js?v=2"></script>
+  <script src="js/app.js?v=2"></script>
+  <script>
+    if (!api.isLoggedIn() || !api.isAdmin()) {
+      alert('Admin access required.');
+      window.location.href = 'dashboard.html';
+    }
+
+    function showTab(tabId, el) {
+      document.querySelectorAll('.admin-tab').forEach(t => t.style.display = 'none');
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId + 'Tab').style.display = 'block';
+      el.classList.add('active');
+
+      if (tabId === 'users') loadUsers();
+      if (tabId === 'agents') loadAgents();
+      if (tabId === 'listings') loadListings();
+      if (tabId === 'reports') loadReports();
+    }
+
+    async function loadUsers() {
+      const container = document.getElementById('usersList');
+      container.innerHTML = 'Loading...';
+      try {
+        const users = await api.getAdminUsers();
+        container.innerHTML = `
+          <table>
+            <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+              ${users.map(u => `
+                <tr>
+                  <td>${u.name}</td>
+                  <td>${u.email}</td>
+                  <td><span class="badge badge-${u.role}">${u.role.toUpperCase()}</span></td>
+                  <td>${u.is_banned ? '<span class="badge badge-banned">BANNED</span>' : '<span style="color:var(--success)">Active</span>'}</td>
+                  <td>
+                    <button class="action-btn" onclick="toggleBan(${u.id}, ${!u.is_banned})">${u.is_banned ? 'Unban' : 'Ban'}</button>
+                    ${u.role !== 'admin' ? `<button class="action-btn" onclick="makeAdmin(${u.id})">Make Admin</button>` : ''}
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      } catch (e) {
+        container.innerHTML = `<p style="color:red">Failed to load: ${e.message}</p>`;
+      }
+    }
+
+    async function toggleBan(id, is_banned) {
+      try { await api.banUser(id, is_banned); showToast('User status updated'); loadUsers(); }
+      catch(e) { showToast(e.message, 'error'); }
+    }
+
+    async function makeAdmin(id) {
+      if(!confirm('Are you sure you want to make this user an Admin?')) return;
+      try { await api.changeUserRole(id, 'admin'); showToast('User made admin'); loadUsers(); }
+      catch(e) { showToast(e.message, 'error'); }
+    }
+
+    async function loadAgents() {
+      const container = document.getElementById('agentsList');
+      container.innerHTML = 'Loading...';
+      try {
+        const agents = await api.getPendingAgents();
+        if(!agents.length) return container.innerHTML = '<p>No pending approvals.</p>';
+        container.innerHTML = `
+          <table>
+            <thead><tr><th>Name</th><th>Email</th><th>Applied On</th><th>Actions</th></tr></thead>
+            <tbody>
+              ${agents.map(a => `
+                <tr>
+                  <td>${a.name}</td>
+                  <td>${a.email}</td>
+                  <td>${new Date(a.created_at).toLocaleDateString()}</td>
+                  <td>
+                    <button class="action-btn" style="color:green;border-color:green;" onclick="handleAgent(${a.id}, true)">Approve ✓</button>
+                    <button class="action-btn" style="color:red;border-color:red;" onclick="handleAgent(${a.id}, false)">Reject ✕</button>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      } catch (e) { container.innerHTML = `<p style="color:red">Error: ${e.message}</p>`; }
+    }
+
+    async function handleAgent(id, approved) {
+      if(!confirm(`Are you sure you want to ${approved?'approve':'reject'} this agent?`)) return;
+      try { await api.approveAgent(id, approved); showToast(approved ? 'Agent approved' : 'Agent rejected'); loadAgents(); }
+      catch(e) { showToast(e.message, 'error'); }
+    }
+
+    async function loadListings() {
+      const container = document.getElementById('listingsList');
+      container.innerHTML = 'Loading...';
+      try {
+        const listings = await api.getAdminListings();
+        container.innerHTML = `
+          <table>
+            <thead><tr><th>ID</th><th>Title</th><th>Owner (Role)</th><th>Verified</th><th>Actions</th></tr></thead>
+            <tbody>
+              ${listings.map(l => `
+                <tr>
+                  <td>#${l.id}</td>
+                  <td><a href="listing.html?id=${l.id}" target="_blank" style="color:var(--primary);text-decoration:none;">${l.title}</a></td>
+                  <td>${l.owner_name} <br><small class="badge badge-${l.owner_role}">${l.owner_role}</small></td>
+                  <td>${l.is_property_verified ? '<span style="color:green;font-weight:bold;">✓ Verified</span>' : 'No'}</td>
+                  <td>
+                    <button class="action-btn" onclick="toggleVerify(${l.id}, ${!l.is_property_verified})">${l.is_property_verified ? 'Unverify' : 'Verify'}</button>
+                    <button class="action-btn" style="color:red;" onclick="delListing(${l.id})">Delete</button>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      } catch(e) { container.innerHTML = `<p style="color:red">Error: ${e.message}</p>`; }
+    }
+
+    async function toggleVerify(id, verified) {
+      try { await api.verifyListing(id, verified); showToast('Property verification updated'); loadListings(); }
+      catch(e) { showToast(e.message, 'error'); }
+    }
+
+    async function delListing(id) {
+      if(!confirm('Delete this listing permanently?')) return;
+      try { await api.adminDeleteListing(id); showToast('Listing deleted'); loadListings(); }
+      catch(e) { showToast(e.message, 'error'); }
+    }
+
+    async function loadReports() {
+      const container = document.getElementById('reportsList');
+      try {
+        const reports = await api.getAdminReports();
+        if(!reports.length) return container.innerHTML = '<p>No reports found.</p>';
+        container.innerHTML = reports.map(r => `
+          <div style="border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:12px;">
+            <div style="display:flex;justify-content:space-between;">
+              <strong>Spam/Report (Status: ${r.status})</strong>
+              <small>${new Date(r.created_at).toLocaleDateString()}</small>
+            </div>
+            <p style="margin:8px 0;font-size:14px;color:var(--text-secondary)">By User: ${r.reporter_name}</p>
+            ${r.listing_title ? `<p style="margin:8px 0;font-size:14px;"><a href="listing.html?id=${r.listing_id}">Related Listing: ${r.listing_title}</a></p>` : ''}
+            <div style="background:#f9fafb;padding:12px;border-radius:8px;font-size:14px;margin-top:8px;">${r.description || r.reason}</div>
+            ${r.status === 'pending' ? `
+              <div style="margin-top:12px;">
+                <button class="action-btn" onclick="resolveReport(${r.id})">Mark as Resolved ✓</button>
+              </div>
+            ` : ''}
+          </div>
+        `).join('');
+      } catch(e) { container.innerHTML = `<p style="color:red">Error: ${e.message}</p>`; }
+    }
+
+    async function resolveReport(id) {
+      try { await api.updateReportStatus(id, 'resolved'); showToast('Report resolved'); loadReports(); }
+      catch(e) { showToast(e.message, 'error'); }
+    }
+
+    // Load initial tab
+    loadUsers();
+  </script>
+</body>
+</html>

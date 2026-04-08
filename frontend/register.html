@@ -4,9 +4,86 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Register – PuneRentro</title>
+  <meta name="description" content="Create your free PuneRentro account and start finding rooms, PGs, and flatmates in Pune."/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    /* ── Per-field inline validation styles ── */
+    .field-wrap { position: relative; }
+    .field-hint {
+      font-size: 12px;
+      margin-top: 5px;
+      display: none;
+      align-items: center;
+      gap: 4px;
+    }
+    .field-hint.show { display: flex; }
+    .field-hint.error { color: #ef4444; }
+    .field-hint.success { color: #22c55e; }
+
+    input.invalid, select.invalid { border-color: #ef4444 !important; background: #fff5f5; }
+    input.valid, select.valid   { border-color: #22c55e !important; background: #f0fdf4; }
+
+    /* ── Password strength bar ── */
+    .strength-bar {
+      height: 4px;
+      border-radius: 4px;
+      background: var(--border);
+      margin-top: 8px;
+      overflow: hidden;
+      display: none;
+    }
+    .strength-bar.show { display: block; }
+    .strength-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width .3s, background .3s;
+    }
+    .strength-label {
+      font-size: 11px;
+      margin-top: 4px;
+      font-weight: 600;
+      display: none;
+    }
+    .strength-label.show { display: block; }
+
+    /* ── Show/hide password toggle ── */
+    .pw-wrap { position: relative; }
+    .pw-toggle {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      font-size: 16px;
+      color: var(--text-muted);
+      background: none;
+      border: none;
+      padding: 0;
+      line-height: 1;
+    }
+    .pw-wrap input { padding-right: 44px; }
+
+    /* ── Terms checkbox ── */
+    .terms-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin: 12px 0 4px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .terms-check input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin-top: 2px;
+      flex-shrink: 0;
+      accent-color: var(--primary);
+    }
+    .terms-check a { color: var(--primary); }
+  </style>
 </head>
 <body>
 <nav class="navbar" id="navbar">
@@ -22,15 +99,40 @@
   <div class="auth-card">
     <a href="index.html" class="auth-logo"><span class="logo-mark">P</span><span>PuneRentro</span></a>
     <h2>Create your account</h2>
-    <p class="subtitle">Join Pune's no-brokerage rental platform. Free forever.</p>
+    <p class="subtitle" id="regSubtitle">Join Pune's no-brokerage rental platform. Free forever.</p>
 
+    <!-- Role Selector -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px;" id="roleSelector">
+      <label id="roleCustomerCard" onclick="selectRole('customer')" style="border:2px solid var(--primary);border-radius:14px;padding:16px 12px;cursor:pointer;text-align:center;background:var(--primary-light, #eef2ff);transition:.2s;">
+        <input type="radio" name="role" value="customer" checked style="display:none"/>
+        <div style="font-size:1.8rem;margin-bottom:6px;">🔍</div>
+        <div style="font-weight:600;font-size:.95rem;">Looking for Place</div>
+        <div style="font-size:.8rem;color:var(--text-muted);margin-top:4px;">Browse & contact owners</div>
+      </label>
+      <label id="roleAgentCard" onclick="selectRole('agent')" style="border:2px solid var(--border);border-radius:14px;padding:16px 12px;cursor:pointer;text-align:center;background:#fff;transition:.2s;">
+        <input type="radio" name="role" value="agent" style="display:none"/>
+        <div style="font-size:1.8rem;margin-bottom:6px;">🏠</div>
+        <div style="font-weight:600;font-size:.95rem;">I'm a Property Owner</div>
+        <div style="font-size:.8rem;color:var(--text-muted);margin-top:4px;">List & manage properties</div>
+      </label>
+    </div>
+
+    <!-- Agent pending notice (shown only for agent) -->
+    <div id="agentNote" style="display:none;background:#fffbeb;border:1px solid #fbbf24;border-radius:10px;padding:12px 16px;font-size:13px;color:#92400e;margin-bottom:16px;">
+      ⏳ <strong>Agent accounts are reviewed by admin</strong> before you can post listings. You'll get access within 24 hours after approval.
+    </div>
+    <!-- Name + Gender -->
     <div class="form-row">
       <div class="form-group">
-        <label>Full Name</label>
-        <input type="text" id="name" placeholder="Pragati Sharma"/>
+        <label for="name">Full Name *</label>
+        <div class="field-wrap">
+          <input type="text" id="name" placeholder="Pragati Sharma" autocomplete="name"
+                 oninput="validateName()" onblur="validateName(true)"/>
+          <div class="field-hint" id="nameHint"></div>
+        </div>
       </div>
       <div class="form-group">
-        <label>Gender</label>
+        <label for="gender">Gender</label>
         <select id="gender">
           <option value="">Select</option>
           <option value="male">Male</option>
@@ -39,62 +141,253 @@
         </select>
       </div>
     </div>
+
+    <!-- Email -->
     <div class="form-group">
-      <label>Email Address</label>
-      <input type="email" id="email" placeholder="you@example.com"/>
+      <label for="email">Email Address *</label>
+      <div class="field-wrap">
+        <input type="email" id="email" placeholder="you@example.com" autocomplete="email"
+               oninput="validateEmail()" onblur="validateEmail(true)"/>
+        <div class="field-hint" id="emailHint"></div>
+      </div>
     </div>
+
+    <!-- Phone -->
     <div class="form-group">
-      <label>Phone Number</label>
-      <input type="tel" id="phone" placeholder="9876543210"/>
+      <label for="phone">Phone Number <span style="color:var(--text-muted);font-size:12px;">(optional)</span></label>
+      <div class="field-wrap">
+        <input type="tel" id="phone" placeholder="9876543210" autocomplete="tel"
+               oninput="validatePhone()" onblur="validatePhone(true)"/>
+        <div class="field-hint" id="phoneHint"></div>
+      </div>
     </div>
+
+    <!-- Passwords -->
     <div class="form-row">
       <div class="form-group">
-        <label>Password</label>
-        <input type="password" id="password" placeholder="Min 8 chars"/>
+        <label for="password">Password *</label>
+        <div class="field-wrap pw-wrap">
+          <input type="password" id="password" placeholder="Min 6 chars" autocomplete="new-password"
+                 oninput="validatePassword()" onblur="validatePassword(true)"/>
+          <button type="button" class="pw-toggle" onclick="togglePw('password', this)" aria-label="Show password">👁️</button>
+        </div>
+        <div class="strength-bar" id="strengthBar"><div class="strength-fill" id="strengthFill"></div></div>
+        <div class="strength-label" id="strengthLabel"></div>
+        <div class="field-hint" id="passwordHint"></div>
       </div>
       <div class="form-group">
-        <label>Confirm Password</label>
-        <input type="password" id="confirm" placeholder="Repeat password"/>
+        <label for="confirm">Confirm Password *</label>
+        <div class="field-wrap pw-wrap">
+          <input type="password" id="confirm" placeholder="Repeat password" autocomplete="new-password"
+                 oninput="validateConfirm()" onblur="validateConfirm(true)"/>
+          <button type="button" class="pw-toggle" onclick="togglePw('confirm', this)" aria-label="Show password">👁️</button>
+        </div>
+        <div class="field-hint" id="confirmHint"></div>
       </div>
     </div>
+
+    <!-- Terms -->
+    <label class="terms-check">
+      <input type="checkbox" id="termsCheck" onchange="clearErr()"/>
+      <span>I agree to the <a href="terms.html" target="_blank">Terms of Use</a> and <a href="privacy.html" target="_blank">Privacy Policy</a></span>
+    </label>
+
     <div class="form-error" id="formError"></div>
-    <button class="btn-submit" id="regBtn" onclick="doRegister()">Create Account</button>
+    <button class="btn-submit" id="regBtn" onclick="doRegister()">Create Account →</button>
     <div class="auth-switch">Already have an account? <a href="login.html">Login here</a></div>
   </div>
 </div>
 
-<script src="js/api.js"></script>
-<script src="js/app.js"></script>
+<script src="js/api.js?v=4"></script>
+<script src="js/app.js?v=4"></script>
 <script>
   if (api.isLoggedIn()) window.location.href = 'dashboard.html';
 
-  async function doRegister() {
-    const name = document.getElementById('name').value.trim();
-    const email = document.getElementById('email').value.trim();
-    const phone = document.getElementById('phone').value.trim();
-    const gender = document.getElementById('gender').value;
-    const password = document.getElementById('password').value;
-    const confirm = document.getElementById('confirm').value;
-    const btn = document.getElementById('regBtn');
-
-    if (!name || !email || !password) { showErr('Name, email and password are required.'); return; }
-    if (password.length < 8) { showErr('Password must be at least 8 characters.'); return; }
-    if (password !== confirm) { showErr('Passwords do not match.'); return; }
-
-    btn.textContent = 'Creating account...'; btn.disabled = true;
-    try {
-      await api.register({ name, email, phone, gender, password });
-      window.location.href = 'dashboard.html';
-    } catch (e) {
-      showErr(e.message);
-      btn.textContent = 'Create Account'; btn.disabled = false;
+  // ── Role selector ─────────────────────────────────────────────
+  function selectRole(role) {
+    const cCard = document.getElementById('roleCustomerCard');
+    const aCard = document.getElementById('roleAgentCard');
+    const note  = document.getElementById('agentNote');
+    if (role === 'customer') {
+      cCard.style.border = '2px solid var(--primary)';
+      cCard.style.background = '#eef2ff';
+      aCard.style.border = '2px solid var(--border)';
+      aCard.style.background = '#fff';
+      note.style.display = 'none';
+    } else {
+      aCard.style.border = '2px solid var(--primary)';
+      aCard.style.background = '#eef2ff';
+      cCard.style.border = '2px solid var(--border)';
+      cCard.style.background = '#fff';
+      note.style.display = 'block';
     }
+  }
+
+  function getSelectedRole() {
+    return document.querySelector('input[name="role"]:checked')?.value || 'customer';
+  }
+  // ── Validators ──────────────────────────────────────
+
+  function setHint(id, msg, type) {
+    const el = document.getElementById(id);
+    el.textContent = (type === 'error' ? '⚠ ' : '✓ ') + msg;
+    el.className = `field-hint show ${type}`;
+  }
+  function clearHint(id) {
+    const el = document.getElementById(id);
+    el.className = 'field-hint';
+    el.textContent = '';
+  }
+  function markField(id, valid) {
+    const inp = document.getElementById(id);
+    inp.classList.toggle('valid', valid);
+    inp.classList.toggle('invalid', !valid);
+  }
+
+  function validateName(blur = false) {
+    const v = document.getElementById('name').value.trim();
+    if (!v && !blur) return clearHint('nameHint');
+    if (v.length < 2)        { setHint('nameHint','Name must be at least 2 characters','error'); markField('name',false); return false; }
+    if (v.length > 100)      { setHint('nameHint','Name is too long','error'); markField('name',false); return false; }
+    if (!/^[a-zA-Z\s]+$/.test(v)) { setHint('nameHint','Name should only contain letters','error'); markField('name',false); return false; }
+    setHint('nameHint','Looks good!','success'); markField('name',true); return true;
+  }
+
+  function validateEmail(blur = false) {
+    const v = document.getElementById('email').value.trim();
+    if (!v && !blur) return clearHint('emailHint');
+    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!re.test(v)) { setHint('emailHint','Enter a valid email address','error'); markField('email',false); return false; }
+    setHint('emailHint','Valid email address','success'); markField('email',true); return true;
+  }
+
+  function validatePhone(blur = false) {
+    const v = document.getElementById('phone').value.trim();
+    if (!v) { clearHint('phoneHint'); markField('phone', false); document.getElementById('phone').classList.remove('valid','invalid'); return true; } // optional
+    if (!/^[6-9]\d{9}$/.test(v)) { setHint('phoneHint','Enter valid 10-digit Indian mobile number','error'); markField('phone',false); return false; }
+    setHint('phoneHint','Valid number','success'); markField('phone',true); return true;
+  }
+
+  function getPasswordStrength(pw) {
+    let score = 0;
+    if (pw.length >= 6)  score++;
+    if (pw.length >= 10) score++;
+    if (/[A-Z]/.test(pw)) score++;
+    if (/[0-9]/.test(pw)) score++;
+    if (/[^A-Za-z0-9]/.test(pw)) score++;
+    return score;
+  }
+
+  function validatePassword(blur = false) {
+    const v = document.getElementById('password').value;
+    const bar  = document.getElementById('strengthBar');
+    const fill = document.getElementById('strengthFill');
+    const lbl  = document.getElementById('strengthLabel');
+
+    if (!v && !blur) { bar.classList.remove('show'); lbl.classList.remove('show'); clearHint('passwordHint'); return; }
+
+    const score = getPasswordStrength(v);
+    bar.classList.add('show');
+    lbl.classList.add('show');
+    const levels = [
+      { w:'20%', color:'#ef4444', label:'Too weak' },
+      { w:'40%', color:'#f97316', label:'Weak' },
+      { w:'60%', color:'#eab308', label:'Fair' },
+      { w:'80%', color:'#3b82f6', label:'Good' },
+      { w:'100%',color:'#22c55e', label:'Strong 💪' },
+    ];
+    const lvl = levels[Math.max(0, score - 1)] || levels[0];
+    fill.style.width = lvl.w;
+    fill.style.background = lvl.color;
+    lbl.textContent = lvl.label;
+    lbl.style.color = lvl.color;
+
+    if (v.length < 6) { setHint('passwordHint','Password must be at least 6 characters','error'); markField('password',false); return false; }
+    clearHint('passwordHint'); markField('password',true);
+    // Re-validate confirm if it has content
+    if (document.getElementById('confirm').value) validateConfirm();
+    return true;
+  }
+
+  function validateConfirm(blur = false) {
+    const pw = document.getElementById('password').value;
+    const cf = document.getElementById('confirm').value;
+    if (!cf && !blur) return clearHint('confirmHint');
+    if (cf !== pw) { setHint('confirmHint','Passwords do not match','error'); markField('confirm',false); return false; }
+    setHint('confirmHint','Passwords match','success'); markField('confirm',true); return true;
+  }
+
+  function togglePw(id, btn) {
+    const inp = document.getElementById(id);
+    if (inp.type === 'password') { inp.type = 'text'; btn.textContent = '🙈'; }
+    else { inp.type = 'password'; btn.textContent = '👁️'; }
+  }
+
+  function clearErr() {
+    document.getElementById('formError').classList.remove('show');
   }
 
   function showErr(msg) {
     const el = document.getElementById('formError');
-    el.textContent = msg; el.classList.add('show');
+    el.textContent = '⚠ ' + msg;
+    el.classList.add('show');
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
+
+  // ── Submit ───────────────────────────────────────────
+
+  async function doRegister() {
+    const btn = document.getElementById('regBtn');
+
+    // Run all validators
+    const nameOk    = validateName(true);
+    const emailOk   = validateEmail(true);
+    const phoneOk   = validatePhone(true);
+    const passwordOk= validatePassword(true);
+    const confirmOk = validateConfirm(true);
+    const terms     = document.getElementById('termsCheck').checked;
+
+    if (!nameOk || !emailOk || !phoneOk || !passwordOk || !confirmOk) {
+      showErr('Please fix the errors above before submitting.');
+      return;
+    }
+    if (!terms) {
+      showErr('You must agree to the Terms of Use and Privacy Policy.');
+      return;
+    }
+
+    const name     = document.getElementById('name').value.trim();
+    const email    = document.getElementById('email').value.trim();
+    const phone    = document.getElementById('phone').value.trim();
+    const gender   = document.getElementById('gender').value;
+    const password = document.getElementById('password').value;
+    const role     = getSelectedRole();
+
+    btn.textContent = '⏳ Creating account...';
+    btn.disabled = true;
+    clearErr();
+
+    try {
+      await api.register({ name, email, phone: phone || undefined, gender: gender || undefined, password, role });
+      if (role === 'agent') {
+        showToast('Account created! Your agent request is pending admin approval 🕐');
+        setTimeout(() => window.location.href = 'index.html', 1000);
+      } else {
+        showToast('Account created! Welcome to PuneRentro 🎉');
+        setTimeout(() => window.location.href = 'index.html', 800);
+      }
+    } catch (e) {
+      showErr(e.message || 'Registration failed. Please try again.');
+      btn.textContent = 'Create Account →';
+      btn.disabled = false;
+    }
+  }
+
+  // Submit on Enter from confirm field
+  document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('confirm').addEventListener('keypress', e => { if (e.key === 'Enter') doRegister(); });
+    document.getElementById('email').addEventListener('keypress', e => { if (e.key === 'Enter') document.getElementById('phone').focus(); });
+  });
 </script>
 </body>
 </html>
